@@ -14,7 +14,8 @@ const TAGS = [
   { key: "tarde", label: "🌙 Me acosté tarde" },
   { key: "meditacion", label: "🧘 Meditación" },
   { key: "proteina", label: "🥤 Proteína en polvo" },
-  { key: "sol", label: "☀️ Sol en la mañana" }
+  { key: "sol", label: "☀️ Sol en la mañana" },
+  { key: "sauna", label: "🧖 Sauna" }
 ];
 const TAG_LABEL = Object.fromEntries(TAGS.map(t => [t.key, t.label]));
 
@@ -249,6 +250,52 @@ function plan(g, alertList) {
   return { title, detail, target, reasons, recovery: rec };
 }
 
+/* ---------- día de gimnasio que toca (rotación Push → Pull → Pierna) ---------- */
+const PPL = ["push", "pull", "legs"], PPL_NAME = { push: "Push", pull: "Pull", legs: "Pierna" };
+function pplOf(name) {
+  const s = String(name || "").toLowerCase();
+  if (/push|empuje|pecho|chest/.test(s)) return "push";
+  if (/pull|tir[oó]n|espalda|back|dorsal/.test(s)) return "pull";
+  if (/pierna|leg|squat|sentadilla|gl[uú]teo/.test(s)) return "legs";
+  return null;
+}
+function gymPlan(g, prof, pl, alertList) {
+  const sent = {};
+  ((prof && prof.workouts) || []).forEach(w => { if (PPL.includes(w.day)) sent[w.date] = w.day; });
+  // sesiones de pesas hechas (Garmin); si el nombre no dice el día, se usa la rutina enviada esa fecha
+  const done = (g.activities || []).filter(a => a.start && isStrength(a))
+    .map(a => ({ date: a.start.slice(0, 10), day: pplOf(a.name) || sent[a.start.slice(0, 10)] || null }))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const last = done.find(x => x.day);
+  const week = done.filter(x => x.date > addDays(g.date, -7));
+  const today = done.find(x => x.date === g.date);
+  let day = last ? PPL[(PPL.indexOf(last.day) + 1) % 3] : "push";
+  const rec = pl.recovery, danger = alertList.some(a => a.level === "danger");
+  const since = last ? Math.round((new Date(g.date) - new Date(last.date)) / 864e5) : null;
+  let mode, title, detail;
+  if (today && today.day) {
+    mode = "hecho"; title = "Hoy ya hiciste " + PPL_NAME[today.day] + " 💪";
+    detail = "Mañana toca " + PPL_NAME[day] + ". Ahora: proteína (0,4 g/kg en la próxima comida), algo de caminata suave y a dormir temprano.";
+  } else if (danger || rec < 34) {
+    mode = "descanso"; title = "Descanso: " + PPL_NAME[day] + " mejor mañana";
+    detail = "Tu cuerpo no está recuperado. Movilidad, caminata de 20–30 min o sauna suave. Mañana " + PPL_NAME[day] + " con más energía.";
+  } else if (rec < 50 || pl.title === "Entrenamiento ligero") {
+    mode = "ligero"; title = PPL_NAME[day] + " técnico (ligero)";
+    detail = "Una serie menos por ejercicio, mismos kilos y 3–4 repeticiones en reserva. Prioriza técnica y sal con energía.";
+  } else if (rec < 67 || alertList.length) {
+    mode = "moderado"; title = PPL_NAME[day] + " moderado";
+    detail = "Series normales a 2 repeticiones de quedar al fallo. Mantén los kilos de la última vez y busca 1 rep más.";
+  } else {
+    mode = "fuerte"; title = PPL_NAME[day] + " fuerte";
+    detail = "Buen día para progresar: básicos a 1–2 reps del fallo y, si la última vez completaste todas las reps, sube 2,5 kg.";
+  }
+  const reasons = ["Recuperación de hoy: " + rec + "%."];
+  if (last) reasons.push("Último entreno: " + PPL_NAME[last.day] + " el " + last.date.slice(8, 10) + "/" + last.date.slice(5, 7) + (since ? " (hace " + since + (since === 1 ? " día" : " días") + ")" : " (hoy)") + ", así que toca " + PPL_NAME[day] + ".");
+  else reasons.push("No encontré sesiones de pesas con nombre Push/Pull/Pierna: parto por Push. Envía tus rutinas desde el entrenador y la rotación se ajusta sola.");
+  reasons.push("Esta semana: " + week.length + (week.length === 1 ? " sesión" : " sesiones") + " de pesas" + (week.some(x => x.day) ? " (" + week.filter(x => x.day).map(x => PPL_NAME[x.day]).join(", ") + ")" : "") + ". Lo ideal en PPL es 5–6 días para trabajar cada músculo 2 veces.");
+  return { day, name: PPL_NAME[day], mode, title, detail, reasons };
+}
+
 /* ---------- texto de contexto para la IA ---------- */
 function contextText(g, prof, extra) {
   const t = g.trend, today = t[t.length - 1], L = [];
@@ -312,6 +359,8 @@ function analyze(g, prof) {
   const alertList = alerts(g.trend);
   const ins = insights(g.trend, prof);
   const pl = plan(g, alertList);
+  // el plan del día es el entrenamiento de gimnasio que toca (el esfuerzo objetivo se mantiene)
+  if (pl) { const gp = gymPlan(g, prof, pl, alertList); pl.gym = gp; pl.title = gp.title; pl.detail = gp.detail; pl.reasons = gp.reasons; }
   const journal = {};
   g.trend.forEach(d => { if (jr[d.date]) journal[d.date] = jr[d.date]; });
   return { alerts: alertList, insights: ins, plan: pl, journal, tags: TAGS };

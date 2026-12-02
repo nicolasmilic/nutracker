@@ -231,11 +231,50 @@ async function search(q, at) {
     msg: results.length ? null : "Encontré el lugar pero OpenStreetMap no tiene senderos dibujados cerca. Puedes subir un GPX (de Wikiloc, AllTrails…)." };
 }
 
+/* senderos cerca de una ubicación: rutas con nombre, senderos con nombre y cerros para subir */
+async function nearby(lat, lon) {
+  lat = Number(lat); lon = Number(lon);
+  if (!isFinite(lat) || !isFinite(lon)) throw Object.assign(new Error("Ubicación inválida."), { status: 400 });
+  const A = r => `(around:${r},${lat},${lon})`;
+  const j = await overpass(`[out:json][timeout:40];
+relation["route"~"^(hiking|foot)$"]${A(20000)}; out geom 15;
+way["highway"~"^(path|track|bridleway)$"]["name"]${A(10000)}; out geom 80;
+node["natural"="peak"]["name"]${A(20000)}; out 25;`);
+  const els = j.elements || [], me = [lat, lon], out = [];
+  els.filter(e => e.type === "relation" && e.members).forEach(el => {
+    const line = stitch(el.members.filter(m => m.type === "way" && m.geometry).map(m => m.geometry.map(g => [g.lat, g.lon])));
+    const tg = el.tags || {};
+    if (line.length > 1 && length(line) >= 500) out.push({ id: "r" + el.id, name: tg.name || "Ruta de senderismo", kind: "ruta", line, sac: tg.sac_scale || null,
+      info: [SAC[tg.sac_scale] && "escala SAC: " + SAC[tg.sac_scale], tg.from && tg.to && tg.from + " → " + tg.to].filter(Boolean).join(" · ") || null });
+  });
+  // senderos con nombre: los tramos con el mismo nombre se unen en uno
+  const groups = {};
+  els.filter(e => e.type === "way" && e.geometry && e.tags && e.tags.name).forEach(w => (groups[w.tags.name] = groups[w.tags.name] || []).push(w));
+  Object.keys(groups).forEach(name => {
+    const ws = groups[name].slice(0, 40), line = stitch(ws.map(w => w.geometry.map(g => [g.lat, g.lon])));
+    if (line.length > 1 && length(line) >= 800 && !out.some(o => o.name === name))
+      out.push({ id: "w" + ws.map(w => w.id).join("_"), name, kind: "sendero", line, sac: ws[0].tags.sac_scale || null,
+        info: SAC[ws[0].tags.sac_scale] ? "escala SAC: " + SAC[ws[0].tags.sac_scale] : null });
+  });
+  out.forEach(t => { t.away = Math.round(Math.min(...thin(t.line, 60).map(p => haversine(me, p)))); remember(t); });
+  out.sort((a, b) => a.away - b.away);
+  const peaks = els.filter(e => e.type === "node").map(n => ({
+    name: n.tags.name, region: n.tags.ele ? Math.round(Number(n.tags.ele)) + " m" : "", lat: r5(n.lat), lon: r5(n.lon), type: "peak",
+    away: Math.round(haversine(me, [n.lat, n.lon]))
+  })).sort((a, b) => a.away - b.away).slice(0, 8);
+  return { near: true, results: out.slice(0, 12).map(t => Object.assign(summarize(t), { away: t.away })), peaks,
+    msg: out.length || peaks.length ? null : "No encontré senderos dibujados en OpenStreetMap a menos de 20 km." };
+}
+
 async function byId(id) {
   if (cache.has(id)) return cache.get(id);
   let m;
   if ((m = /^a(-?[\d.]+)_(-?[\d.]+)_(\d+)$/.exec(id))) {
     await around({ name: "Ruta", lat: Number(m[1]), lon: Number(m[2]) });
+  } else if (/^w\d+(_\d+)*$/.test(id)) {
+    const j = await overpass(`[out:json][timeout:30];way(id:${id.slice(1).split("_").join(",")});out geom;`);
+    const ws = (j.elements || []).filter(e => e.geometry);
+    if (ws.length) remember({ id, name: (ws[0].tags && ws[0].tags.name) || "Sendero", kind: "sendero", line: stitch(ws.map(w => w.geometry.map(g => [g.lat, g.lon]))) });
   } else if (/^r\d+$/.test(id)) {
     const j = await overpass(`[out:json][timeout:30];relation(${id.slice(1)});out geom;`);
     const el = (j.elements || [])[0];
@@ -290,4 +329,4 @@ function cleanPts(pts) {
     .filter(p => Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 && !isNaN(p[0]) && !isNaN(p[1]));
 }
 
-module.exports = { search, detail, cleanPts, climb, thin, length };
+module.exports = { nearby, search, detail, cleanPts, climb, thin, length };

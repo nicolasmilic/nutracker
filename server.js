@@ -123,6 +123,8 @@ function applyOp(op) {
     Object.keys(r).slice(0, -200).forEach(k => delete r[k]);
   } else if (op.t === "rename" && prof && typeof op.name === "string" && op.name.trim()) {
     prof.name = op.name.trim().slice(0, 20);
+  } else if (op.t === "trainer" && prof && op.me) {
+    prof.trainer = trainer.cleanMe(op.me);
   } else if (op.t === "gtoken" && typeof op.token === "string") {
     // token OAuth1 de Garmin para enviar rutinas/recorridos: queda solo en el servidor
     const tk = op.token.trim();
@@ -396,6 +398,8 @@ Usa SOLO los datos de abajo; si falta un dato, dilo en vez de inventarlo. Cuando
 function todayCL() { return new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10); }
 function validDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d : todayCL(); }
 
+// ATLAS hablando: se lee en voz alta, así que nada de emojis, listas ni símbolos
+const VOICE_STYLE = "MODO VOZ: tu respuesta se leerá en voz alta. Eres ATLAS, el asistente personal de Nico: sereno, preciso, un poco formal y con humor seco (como un mayordomo de alta tecnología). Trátalo de \"señor\" de vez en cuando, sin exagerar. Máximo 3 frases cortas (unas 60 palabras). Prohibido usar emojis, viñetas, markdown, paréntesis o abreviaturas: escribe los números y unidades como se dicen (\"setenta y ocho por ciento\", \"ochenta kilos\"). Ve directo a la respuesta con el dato más útil.";
 function coachAsk(body, cb) {
   if (!garmin.enabled()) return cb({ status: 400, error: "Falta GARMIN_API_KEY en el servidor." });
   const msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-8);
@@ -404,8 +408,9 @@ function coachAsk(body, cb) {
   Promise.all([garmin.getDay(date), weather.summaryText()]).then(([g, wx]) => {
     const ex = coach.analyze(g, prof);
     const transcript = msgs.map(m => (m.role === "user" ? "Nico: " : "Coach: ") + String(m.text || "").slice(0, 600)).join("\n");
-    const prompt = COACH_PROMPT + "\n\n" + coach.contextText(g, prof, ex) + (wx && date === todayCL() ? "\n- " + wx : "") + "\n\nConversación:\n" + transcript + "\nCoach:";
-    askAI({ prompt, maxTokens: 900, fast: true }, (err, ok) => err ? cb(err) : cb(null, { text: (ok.text || "").trim() }));
+    const voice = body.voice ? "\n\n" + VOICE_STYLE : "";
+    const prompt = COACH_PROMPT + voice + "\n\n" + coach.contextText(g, prof, ex) + (wx && date === todayCL() ? "\n- " + wx : "") + "\n\nConversación:\n" + transcript + "\nCoach:";
+    askAI({ prompt, maxTokens: body.voice ? 350 : 900, fast: true }, (err, ok) => err ? cb(err) : cb(null, { text: (ok.text || "").trim() }));
   }).catch(e => cb({ status: 502, error: e.message || "No se pudo consultar Garmin." }));
 }
 
@@ -485,33 +490,36 @@ function chat(body, cb) {
 garminwrite.setTokenSource(() => process.env.GARMIN_OAUTH1 || state.gtoken || "");
 
 function workoutPlan(body, cb) {
-  const day = trainer.DAYS.includes(body.day) ? body.day : null;
-  if (!day) return cb({ status: 400, error: "Elige Push, Pull o Pierna." });
+  const day = trainer.DAYS.includes(body.day) || body.day === "custom" ? body.day : null;
+  if (!day) return cb({ status: 400, error: "Elige Push, Pull, Pierna o Personalizado." });
   const prof = state.profiles.p1, date = validDate(body.date);
   const pedido = typeof body.pedido === "string" ? body.pedido.trim().slice(0, 300) : "";
-  const done = (planObj, ai, why) => cb(null, { plan: planObj, ai, why: why || null, catalog: trainer.publicCatalog(), hasGarminWrite: garminwrite.enabled() });
+  const bw = trainer.meOf(prof); // peso corporal + marcas (calibran los pesos de referencia)
+  const done = (planObj, ai, why) => cb(null, { plan: planObj, ai, why: why || null, catalog: trainer.publicCatalog(), me: bw, hasGarminWrite: garminwrite.enabled() });
   const getCtx = garmin.enabled()
     ? garmin.getDay(date).then(g => { const ex = coach.analyze(g, prof); return { text: coach.contextText(g, prof, ex), rec: ex.plan && ex.plan.recovery }; }).catch(() => null)
     : Promise.resolve(null);
   getCtx.then(ctx => {
     // sin IA: plantilla con 1 serie menos si la recuperación está baja
-    const fallback = why => done(trainer.fromTemplate(day, prof, ctx && ctx.rec != null && ctx.rec < 50 ? 0.75 : 1), false, why);
+    if (day === "custom" && !pedido) return cb({ status: 400, error: "Cuéntale a la IA qué quieres entrenar hoy." });
+    if (day === "custom" && !aiKey()) return cb({ status: 400, error: "El entrenamiento personalizado necesita la key de IA (⚙️ Ajustes en NuTracker)." });
+    const fallback = why => day === "custom" ? cb({ status: 502, error: why }) : done(trainer.fromTemplate(day, prof, ctx && ctx.rec != null && ctx.rec < 50 ? 0.75 : 1, bw), false, why);
     if (!aiKey()) return fallback("Sin key de IA: es tu rutina base con los últimos kilos.");
-    askAI({ prompt: trainer.prompt(day, prof, ctx && ctx.text, pedido), maxTokens: 1500, fast: true }, (err, ok) => {
+    askAI({ prompt: trainer.prompt(day, prof, ctx && ctx.text, pedido, bw), maxTokens: 1500, fast: true }, (err, ok) => {
       const p = !err && trainer.parseAI(ok.text);
       if (!p) return fallback(err ? "La IA no respondió (" + err.error + "): es tu rutina base." : "La IA respondió algo raro: es tu rutina base.");
-      if (!p.titulo) p.titulo = trainer.TEMPLATES[day].name;
+      if (!p.titulo) p.titulo = day === "custom" ? "Personalizado" : trainer.TEMPLATES[day].name;
       done(p, true);
     });
   });
 }
 
 function workoutSend(body, cb) {
-  const day = trainer.DAYS.includes(body.day) ? body.day : "push";
+  const day = trainer.DAYS.includes(body.day) || body.day === "custom" ? body.day : "push";
   const list = trainer.clean(body.ejercicios);
   if (!list.length) return cb({ status: 400, error: "La rutina no tiene ejercicios." });
   const date = validDate(body.date);
-  const name = (String(body.titulo || "").trim() || trainer.TEMPLATES[day].name).slice(0, 40) + " · " + date.slice(8, 10) + "/" + date.slice(5, 7);
+  const name = (String(body.titulo || "").trim() || (day === "custom" ? "Personalizado" : trainer.TEMPLATES[day].name)).slice(0, 40) + " · " + date.slice(8, 10) + "/" + date.slice(5, 7);
   garminwrite.sendWorkout(name, trainer.toGarmin(list), date).then(r => {
     const prof = state.profiles.p1, w = (prof.workouts = prof.workouts || []);
     w.push({ date, day, titulo: name, items: list, garminId: r.workoutId });
@@ -675,6 +683,8 @@ const server = http.createServer((req, res) => {
     if (p === "/api/garmin-write" && req.method === "GET") return reply(null, { enabled: garminwrite.enabled() });
     if (p === "/api/trails" && req.method === "GET") {
       const lat = url.searchParams.get("lat"), lon = url.searchParams.get("lon");
+      if (url.searchParams.get("near") === "1") return trails.nearby(lat, lon).then(r => reply(null, r))
+        .catch(e => reply({ status: e.status || 502, error: e.message || "No se pudieron buscar senderos cercanos." }));
       return trails.search(url.searchParams.get("q"), lat && lon ? { lat: Number(lat), lon: Number(lon) } : null).then(r => reply(null, r))
         .catch(e => reply({ status: e.status || 502, error: e.message || "No se pudo buscar el sendero." }));
     }
@@ -724,7 +734,7 @@ const server = http.createServer((req, res) => {
       if (n.family === "IPv4" && !n.internal) ips.push(n.address);
     }));
     console.log("");
-    console.log("  🥗 NuTracker corriendo");
+    console.log("  🌍 ATLAS corriendo");
     console.log("  ─────────────────────────────────────────");
     console.log("  En este PC:      http://localhost:" + PORT);
     ips.forEach(ip => console.log("  En tu celular:   http://" + ip + ":" + PORT + "   (misma red Wi-Fi)"));

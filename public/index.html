@@ -6,10 +6,18 @@
 <meta name="theme-color" content="#070a12">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ATLAS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<title>NuTracker — Calorías con IA</title>
+<title>ATLAS — Comida</title>
+<script>
+/* Nico abre ATLAS directo en su panel: se decide antes de cargar la página (sin esperar al servidor) */
+try{ if(localStorage.getItem("nt_pid") === "p1" && localStorage.getItem("nt_panel") === "1" && !/[?&]home\b/.test(location.search) && !location.hash.includes("mock")) location.replace("/garmin.html"); }catch(e){}
+</script>
 <style>
   :root{
     --bg:#0d1017; --card:#161b26; --card2:#1b2130; --border:#262e40; --input:#0b0e14;
@@ -32,6 +40,11 @@
   /* ===== header ===== */
   h1{font-size:21px; font-weight:800; letter-spacing:-0.4px; display:flex; align-items:center; gap:8px;}
   h1 .logo{font-size:24px;}
+  h1 .logo .mk{width:24px; height:24px;}
+  h1 .wm{letter-spacing:.14em;}
+  .pinmark{display:flex; flex-direction:column; align-items:center; gap:8px;}
+  .pinmark .mk{width:64px; height:64px;}
+  .pinmark b{letter-spacing:.18em; font-weight:800;}
   .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
   .topbar .right{display:flex; align-items:center; gap:12px;}
   .syncdot{width:9px; height:9px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px rgba(74,222,128,.6); transition:all .3s;}
@@ -634,13 +647,46 @@
   .padd input{padding:9px 11px !important; font-size:14px !important;}
   .padd button{background:var(--accent-dim); border:1px solid rgba(94,234,212,.4); color:var(--accent); border-radius:12px; padding:0 12px; font-weight:700; font-size:13px; cursor:pointer;}
   .sheet textarea{font-family:inherit; resize:vertical;}
+  /* ===== rediseño ATLAS (Claude Design) ===== */
+  .daystrip{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin:0 0 10px;}
+  .daystrip button{background:none; border:1px solid transparent; border-radius:14px; padding:7px 0 8px; color:var(--muted); font:600 11px/1 var(--font); display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer;}
+  .daystrip b{font-size:15px; color:#c9d2e3;}
+  .daystrip i{width:5px; height:5px; border-radius:50%;}
+  .daystrip i.ok{background:var(--accent);} .daystrip i.warn{background:#f59e0b;} .daystrip i.bad{background:#ef4444;}
+  .daystrip .sel{background:#f3f5fb; color:#05070d; font-weight:700;}
+  .daystrip .sel b{color:#05070d;} .daystrip .sel i.ok{background:#0ea5a4;}
+  .datebar{margin-bottom:12px;}
+  .summary{display:flex; align-items:center; gap:16px; padding:20px 16px;}
+  .summary::before{left:91px; top:50%; transform:translate(-50%,-50%);}
+  .ringwrap{width:150px; height:150px; margin:0; flex-shrink:0;}
+  .rkcal{font-size:34px; letter-spacing:-1px;}
+  .rgoal{font-size:11.5px; margin-top:3px;}
+  .rnote{font-size:9.5px; min-height:0;}
+  .rleft{font-size:11px; padding:3px 10px; margin-top:5px;}
+  .macros{flex-direction:column; flex:1; gap:13px; min-width:0;}
+  .macro{background:none; border:none; padding:0; display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:0 6px;}
+  .macro .val{text-align:right; font-size:14px; margin:0; white-space:nowrap;}
+  .macro .mbar{grid-column:1 / -1; margin-top:6px; height:6px;}
+  .bigbtns, #btnChat, #garminLink{display:none !important;}
+  .sthead{display:flex; align-items:center; justify-content:space-between;}
+  .stbtn{background:var(--accent-dim); border:1px solid rgba(94,234,212,.3); color:var(--accent); border-radius:99px; padding:5px 11px; font:700 11.5px var(--font); text-transform:none; letter-spacing:0; cursor:pointer;}
+  .tabbar .pnl{display:none;} body.haspanel .tabbar .pnl{display:flex;} body.haspanel .tabbar .nopnl{display:none;}
+
+  /* ===== barra inferior (compartida con el panel) ===== */
+  .tabbar{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom)); width:min(460px, calc(100% - 24px)); height:64px; border-radius:24px; background:rgba(14,18,28,.92); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.08); display:flex; align-items:center; justify-content:space-around; z-index:40; box-shadow:0 10px 40px rgba(0,0,0,.5);}
+  .tabbar a, .tabbar button{background:none; border:none; color:#7c8aa5; font:600 10px/1 var(--font); display:flex; flex-direction:column; align-items:center; gap:4px; text-decoration:none; cursor:pointer; min-width:56px; padding:6px 0; -webkit-tap-highlight-color:transparent;}
+  .tabbar .i{font-size:19px; line-height:1;}
+  .tabbar .on{color:#5eead4; font-weight:700;}
+  .tabbar .cam{width:62px; height:62px; min-width:0; margin-top:-30px; padding:0; justify-content:center; border-radius:22px; background:linear-gradient(135deg,#5eead4,#0ea5a4); font-size:26px; border:4px solid #05070d; box-shadow:0 10px 30px rgba(14,165,164,.55);}
+  .tabbar .cam:active{transform:scale(.94);}
+
   @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important;} }
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <h1><span class="logo">🥗</span>NuTracker</h1>
+  <h1><span class="logo"><svg class="mk" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="agh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0ea5a4"/></linearGradient></defs><path d="M92 404 256 108l164 296" fill="none" stroke="url(#agh)" stroke-width="48" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 312h52l22-42 30 84 24-62 16 20h66" fill="none" stroke="#f3f5fb" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="wm">ATLAS</span></h1>
   <div class="right">
     <div class="syncdot" id="syncDot" title="Sincronizado"></div>
     <button class="iconbtn" id="btnSettings" title="Ajustes" aria-label="Ajustes">⚙️</button>
@@ -651,6 +697,7 @@
 
 <div class="layout">
 <div class="colA">
+<div class="daystrip" id="dayStrip"></div>
 <div class="datebar">
   <button id="prevDay" aria-label="Día anterior">‹</button>
   <div class="datelabel" id="dateLabel" role="button" tabindex="0"></div>
@@ -710,7 +757,7 @@
 
 <div class="colB">
 <div id="freqBox"></div>
-<div class="section-title">Comidas del día</div>
+<div class="section-title sthead">Comidas del día<button class="stbtn" id="btnManual2">✏️ Manual</button></div>
 <div id="entries"></div>
 <div id="weekBox"></div>
 </div>
@@ -826,10 +873,19 @@
   </div>
 </div>
 
+<nav class="tabbar" id="tabbar" aria-label="Navegación">
+  <a href="/garmin.html" class="pnl"><span class="i">⌚</span>Inicio</a>
+  <button class="on" id="tbFood"><span class="i">🍽️</span>Comida</button>
+  <button class="cam" id="tbCam" aria-label="Foto a mi plato">📸</button>
+  <button id="tbChat"><span class="i">🥗</span>Nutri IA</button>
+  <a href="/garmin.html#entrenador" class="pnl"><span class="i">🏋️</span>Entreno</a>
+  <button class="nopnl" id="tbSet"><span class="i">⚙️</span>Ajustes</button>
+</nav>
+
 <!-- ===== Modal: PIN ===== -->
 <div class="overlay pinwrap" id="ovPin">
   <div class="pincard">
-    <h2>🔒 NuTracker</h2>
+    <h2 class="pinmark"><svg class="mk" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="agp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0ea5a4"/></linearGradient></defs><circle cx="356" cy="150" r="30" fill="url(#agp)"/><path d="M92 404 256 108l164 296" fill="none" stroke="url(#agp)" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 312h52l22-42 30 84 24-62 16 20h66" fill="none" stroke="#f3f5fb" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/></svg><b>ATLAS</b></h2>
     <p>Ingresa el PIN de acceso</p>
     <input id="pinInput" type="password" inputmode="numeric" autocomplete="off">
     <button class="btn btn-primary" id="pinOk">Entrar</button>
@@ -867,6 +923,7 @@ function prof(){ return state.profiles[pid]; }
 
 function persistLocal(){
   try{ localStorage.setItem("nt_queue2", JSON.stringify(queue)); }catch(e){}
+  try{ localStorage.setItem("nt_panel", state.hasGarmin ? "1" : "0"); }catch(e){}
   try{ localStorage.setItem("nt_cache2", JSON.stringify(state)); }
   catch(e){
     // localStorage lleno: quitar miniaturas de días anteriores y reintentar
@@ -1093,6 +1150,8 @@ function render(){
   loadEnergy(viewDate);
   renderFreq();
   renderWeek();
+  renderStrip();
+  document.body.classList.toggle("haspanel", pid === "p1" && !!state.hasGarmin);
 
   // anillo de calorías
   countTo($("sumKcal"), Math.round(tot.k));
@@ -1222,6 +1281,31 @@ function renderWeek(){
     </div>`;
   box.querySelectorAll(".wkd").forEach(b => b.onclick = () => { viewDate = b.dataset.d; render(); });
 }
+
+/* tira de 7 días: el punto dice cómo te fue contra la meta */
+function renderStrip(){
+  const today = todayStr();
+  let end = today;
+  if(viewDate < shiftDate(today, -6)){ end = shiftDate(viewDate, 3); if(end > today) end = today; }
+  const log = prof().log, out = [];
+  for(let i = 6; i >= 0; i--){
+    const d = shiftDate(end, -i), es = log[d] || [], k = sumEntries(es).k, g = baseGoal(d);
+    const [y, m, dd] = d.split("-").map(Number);
+    const dot = !es.length ? "" : k > g * 1.2 ? "bad" : k > g * 1.05 ? "warn" : "ok";
+    const lbl = d === today ? "Hoy" : ["D","L","M","M","J","V","S"][new Date(y, m - 1, dd).getDay()];
+    out.push(`<button data-d="${d}" class="${d === viewDate ? "sel" : ""}" aria-label="${fmtDate(d)}">${lbl}<b>${dd}</b><i class="${dot}"></i></button>`);
+  }
+  const box = $("dayStrip");
+  box.innerHTML = out.join("");
+  box.querySelectorAll("button").forEach(b => b.onclick = () => { viewDate = b.dataset.d; render(); });
+}
+$("tbCam").onclick = () => $("btnPhoto").click();
+// desde la cámara del panel (/?home=1#foto): abrir la foto apenas cargue (si el navegador lo permite)
+if(location.hash === "#foto"){ history.replaceState(null, "", location.pathname + location.search); setTimeout(() => $("btnPhoto").click(), 300); }
+$("tbChat").onclick = () => $("btnChat").click();
+$("tbSet").onclick = () => $("btnSettings").click();
+$("tbFood").onclick = () => window.scrollTo({top: 0, behavior: "smooth"});
+$("btnManual2").onclick = () => $("btnManual").click();
 
 /* ================= tarjeta coach ================= */
 let coachOpen = false; // recordar si el plan de comidas está desplegado entre renders

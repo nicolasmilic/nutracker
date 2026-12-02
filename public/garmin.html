@@ -6,10 +6,14 @@
 <meta name="theme-color" content="#070a12">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ATLAS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<title>Panel Garmin — NuTracker</title>
+<title>ATLAS · Panel Garmin</title>
 <style>
   :root{
     --bg:#070a12; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.075);
@@ -186,6 +190,9 @@
     background:linear-gradient(90deg,#fff,#a7f3e6 60%,#c4b5fd); -webkit-background-clip:text; background-clip:text; color:transparent;
   }
   .top h1 .em{font-size:19px;}
+  .top h1 .mk{width:26px; height:26px; vertical-align:-5px; margin-right:6px;}
+  .top h1 .gt{letter-spacing:.14em;}
+  .top h1 .nk{font-size:13px; font-weight:700; color:#5eead4; letter-spacing:.12em; margin-left:8px; padding-left:9px; border-left:1px solid rgba(255,255,255,.18); vertical-align:2px;}
   .iconbtn{transition:transform .15s, border-color .2s, box-shadow .2s;}
   .iconbtn:hover{border-color:rgba(94,234,212,.5); box-shadow:0 0 18px -4px rgba(94,234,212,.5);}
   .datebar .lbl{font-size:16px; letter-spacing:-.3px;}
@@ -324,7 +331,7 @@
     .coachlog{max-height:420px;}
   }
   /* ---------- entrenador ---------- */
-  .trc .tbtns{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+  .trc .tbtns{display:grid; grid-template-columns:repeat(5,1fr); gap:6px;}
   .trc .tbtns button{background:rgba(6,9,16,.5); border:1px solid var(--border); color:var(--text); border-radius:16px; padding:12px 4px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit;}
   .trc .tbtns button span{display:block; font-size:22px; margin-bottom:4px;}
   .trc .tbtns button:hover{border-color:var(--accent2);}
@@ -364,19 +371,105 @@
   .trcon{margin-top:18px; border-top:1px solid var(--border); padding-top:12px; font-size:12.5px; color:var(--muted); line-height:1.6;}
   .trcon summary{cursor:pointer; font-weight:700; color:var(--text);}
   .trcon code{background:rgba(255,255,255,.07); padding:2px 6px; border-radius:6px; font-size:12px; color:var(--accent);}
+  .lmap{position:relative; margin-top:12px; border-radius:16px; overflow:hidden; border:1px solid var(--border);}
+  #trLMap{height:380px; background:#e8e4d8;}
+  .lbtn{position:absolute; z-index:1000; top:10px; left:50%; transform:translateX(-50%); white-space:nowrap; background:#0b0f1a; color:var(--accent); border:1px solid var(--accent2); border-radius:99px; padding:8px 14px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; box-shadow:0 6px 20px rgba(0,0,0,.4);}
+  .lbtn2{position:absolute; z-index:1000; right:10px; bottom:24px; width:42px; height:42px; border-radius:50%; background:#0b0f1a; border:1px solid var(--accent2); font-size:18px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.4);}
+  .pbtn{display:inline-block; margin:2px 2px 0 0; background:#0f766e; color:#fff !important; border:none; border-radius:8px; padding:5px 9px; font-size:12px; font-weight:700; cursor:pointer; text-decoration:none; font-family:inherit;}
+  .pkic{font-size:20px; line-height:24px; text-align:center; filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));}
+  .navrow{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;} .navrow .pbtn{flex:1; text-align:center; padding:10px 6px; font-size:13px; border-radius:12px;}
+  .mepes{margin-bottom:10px; font-size:12.5px; color:var(--muted);} .mepes summary{cursor:pointer; font-weight:700;}
+  .bwrow{display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:12.5px; color:var(--muted);}
+  .bwrow input{width:74px; background:var(--input); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:7px; font-size:14px; font-weight:700; font-family:inherit;}
+
+  /* ===== rediseño ATLAS (Claude Design) ===== */
+  body{padding-bottom:max(110px, calc(env(safe-area-inset-bottom) + 96px));}
+  .top > a.iconbtn, #btnTrainer{display:none;}
+  .top h1{margin-left:2px !important;}
+  .greet b em{display:block; font-style:normal; color:#5eead4;}
+  .card.plan{--cc:rgba(94,234,212,.9); background:linear-gradient(140deg,#0f3b3b 0%,#0a1a24 55%,#0b0f1a 100%); border:1px solid rgba(94,234,212,.3); border-radius:26px; box-shadow:0 20px 50px -20px rgba(14,165,164,.5);}
+  .plan .phead{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+  .plan .phead span{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#5eead4; font-weight:700;}
+  .plan .mode{font-size:11px; font-weight:800; letter-spacing:.06em; padding:5px 10px; border-radius:999px;}
+  .plan .mode.fuerte{background:rgba(34,197,94,.18); color:#4ade80;}
+  .plan .mode.moderado{background:rgba(252,211,77,.16); color:#fcd34d;}
+  .plan .mode.ligero{background:rgba(96,165,250,.16); color:#93c5fd;}
+  .plan .mode.descanso{background:rgba(248,113,113,.16); color:#fca5a5;}
+  .plan .mode.hecho{background:rgba(94,234,212,.16); color:#5eead4;}
+  .plan .pmain{display:flex; align-items:center; gap:14px;}
+  .plan .pic{width:56px; height:56px; flex-shrink:0; border-radius:18px; background:rgba(94,234,212,.15); display:flex; align-items:center; justify-content:center; font-size:28px;}
+  .card.plan .ptitle{font-size:23px; background:none; color:#f3f5fb;}
+  .plan .pdetail{font-size:13.5px; color:#c9d2e3; margin-top:12px; line-height:1.55;}
+  .plan .reasons{list-style:none; margin:12px 0 0; padding:0; font-size:12.5px; color:#c9d2e3; line-height:1.5; display:flex; flex-direction:column; gap:6px;}
+  .plan .reasons li::before{content:"✓ "; color:#5eead4; font-weight:800;}
+  .plan .btn{height:50px; padding:0; font-size:14.5px; font-weight:800;}
+  .trtabs{background:rgba(255,255,255,.04); border-radius:16px; padding:4px; gap:4px;}
+  .trtabs button{background:none; border:none; padding:9px 13px; border-radius:12px;}
+  .trtabs button.on{background:#f3f5fb; color:#05070d; border:none;}
+  .exr{border-radius:20px; padding:12px; background:rgba(255,255,255,.035); border-color:rgba(255,255,255,.07);}
+  .exr .exn{width:28px; height:28px; flex-shrink:0; border-radius:10px; background:rgba(244,63,94,.18); color:#fb7185; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center;}
+  .exr select{background:transparent; border-color:transparent; font-size:14.5px; padding:6px 4px;}
+  .exr .mini{border-color:rgba(255,255,255,.06); width:28px; height:28px;}
+  .exr input.ref{color:#fbbf24; border-color:rgba(251,191,36,.35); background:rgba(251,191,36,.08);}
+  #trSend{position:sticky; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:2; height:54px; padding:0; font-size:15px; font-weight:800; box-shadow:0 12px 30px rgba(14,165,164,.45);}
+
+  /* ===== barra inferior (compartida con el panel) ===== */
+  .tabbar{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom)); width:min(460px, calc(100% - 24px)); height:64px; border-radius:24px; background:rgba(14,18,28,.92); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.08); display:flex; align-items:center; justify-content:space-around; z-index:40; box-shadow:0 10px 40px rgba(0,0,0,.5);}
+  .tabbar a, .tabbar button{background:none; border:none; color:#7c8aa5; font:600 10px/1 var(--font); display:flex; flex-direction:column; align-items:center; gap:4px; text-decoration:none; cursor:pointer; min-width:56px; padding:6px 0; -webkit-tap-highlight-color:transparent;}
+  .tabbar .i{font-size:19px; line-height:1;}
+  .tabbar .on{color:#5eead4; font-weight:700;}
+  .tabbar .cam{width:62px; height:62px; min-width:0; margin-top:-30px; padding:0; justify-content:center; border-radius:22px; background:linear-gradient(135deg,#5eead4,#0ea5a4); font-size:26px; border:4px solid #05070d; box-shadow:0 10px 30px rgba(14,165,164,.55);}
+  .tabbar .cam:active{transform:scale(.94);}
+
+  /* ===== voz de ATLAS ===== */
+  .vov{position:fixed; inset:0; z-index:70; display:none; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:30px 24px calc(30px + env(safe-area-inset-bottom)); background:radial-gradient(circle at 50% 42%, rgba(14,165,164,.22), rgba(3,5,10,.97) 60%); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); text-align:center;}
+  .vov.on{display:flex;}
+  .vorb{width:150px; height:150px; border-radius:50%; border:none; cursor:pointer; position:relative; background:radial-gradient(circle at 35% 30%, #a7f3e6, #2dd4bf 35%, #0ea5a4 62%, #064e4b); box-shadow:0 0 60px rgba(45,212,191,.45), inset 0 -10px 30px rgba(0,0,0,.35); transition:transform .3s;}
+  .vorb::before, .vorb::after{content:""; position:absolute; inset:-14px; border-radius:50%; border:2px solid rgba(94,234,212,.35); opacity:0;}
+  .vov.listen .vorb::before, .vov.speak .vorb::before{animation:vring 1.6s ease-out infinite;}
+  .vov.listen .vorb::after, .vov.speak .vorb::after{animation:vring 1.6s ease-out .8s infinite;}
+  .vov.listen .vorb{transform:scale(1.06);}
+  .vov.think .vorb{animation:vspin 1.2s linear infinite; background:conic-gradient(from 0deg, #0ea5a4, #a7f3e6, #0ea5a4, #064e4b, #0ea5a4);}
+  .vov.speak .vorb{animation:vbeat .5s ease-in-out infinite alternate;}
+  @keyframes vring{0%{transform:scale(.9); opacity:.9;} 100%{transform:scale(1.5); opacity:0;}}
+  @keyframes vspin{to{transform:rotate(360deg);}}
+  @keyframes vbeat{to{transform:scale(1.08);}}
+  .vst{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:#5eead4; font-weight:700; min-height:15px;}
+  .vq{font-size:15px; color:#9aa6bd; min-height:20px; max-width:440px;}
+  .va{font-size:19px; font-weight:600; line-height:1.45; max-width:460px; min-height:28px; white-space:pre-line;}
+  .vbar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:6px;}
+  .vbar select{max-width:210px; background:rgba(255,255,255,.06); border:1px solid var(--border); color:var(--text); border-radius:12px; padding:9px; font-weight:600; font-size:13px; font-family:inherit;}
+  .vbar button{background:rgba(255,255,255,.06); border:1px solid var(--border); color:var(--text); border-radius:12px; padding:9px 14px; font-weight:700; font-size:13px; font-family:inherit; cursor:pointer;}
+  .vx{position:absolute; top:calc(16px + env(safe-area-inset-top)); right:16px; width:42px; height:42px; border-radius:14px; background:rgba(255,255,255,.07); border:1px solid var(--border); color:var(--text); font-size:18px; cursor:pointer;}
 </style>
 </head>
 <body>
 
 <header class="topwrap">
   <div class="top">
-    <a class="iconbtn" href="/?home=1" title="Volver a NuTracker" aria-label="Volver a NuTracker">‹</a>
-    <h1 style="flex:1;margin-left:12px"><span class="em">⌚</span> <span class="gt">Panel Garmin</span><small id="who">Nico</small></h1>
+    <a class="iconbtn" href="/?home=1" title="Comida" aria-label="Ir a la comida">‹</a>
+    <h1 style="flex:1;margin-left:12px"><svg class="mk" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0ea5a4"/></linearGradient></defs><path d="M92 404 256 108l164 296" fill="none" stroke="url(#agg)" stroke-width="48" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 312h52l22-42 30 84 24-62 16 20h66" fill="none" stroke="#f3f5fb" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="gt">ATLAS</span><span class="nk">NICO</span><small id="who">Panel Garmin</small></h1>
     <button class="iconbtn" id="btnTrainer" title="Entrenador" aria-label="Entrenador" style="margin-right:8px">🏋️</button>
+    <button class="iconbtn" id="btnVoice" title="Hablar con ATLAS" aria-label="Hablar con ATLAS" style="margin-right:8px">🎙️</button>
     <button class="iconbtn" id="btnReload" title="Actualizar" aria-label="Actualizar">⟳</button>
   </div>
   <nav class="nav" id="nav"></nav>
 </header>
+<nav class="tabbar" aria-label="Navegación">
+  <button class="on" id="tbHome"><span class="i">⌚</span>Inicio</button>
+  <a href="/?home=1"><span class="i">🍽️</span>Comida</a>
+  <a class="cam" href="/?home=1#foto" aria-label="Foto a mi plato">📸</a>
+  <button id="tbTrend"><span class="i">📈</span>Tendencias</button>
+  <button id="tbGym"><span class="i">🏋️</span>Entreno</button>
+</nav>
+<div class="vov" id="vov" role="dialog" aria-label="Hablar con ATLAS">
+  <button class="vx" id="vClose" aria-label="Cerrar">✕</button>
+  <div class="vst" id="vSt">Toca para hablar</div>
+  <button class="vorb" id="vOrb" aria-label="Hablar"></button>
+  <div class="vq" id="vQ"></div>
+  <div class="va" id="vA">¿En qué te ayudo, señor?</div>
+  <div class="vbar"><select id="vVoice" aria-label="Voz"></select><button id="vTest">Probar voz</button></div>
+</div>
 <div class="datebar">
   <button class="iconbtn" id="prev" aria-label="Día anterior">‹</button>
   <div class="lbl" id="dateLbl" role="button" tabindex="0"></div>
@@ -516,7 +609,7 @@ function recoveryCard(d){
   if(p.bodyBattery) rows.push(`<div class="part"><div class="t"><span>Body Battery al despertar</span><b>${p.bodyBattery.value}</b></div>
     <div class="bar"><i style="width:${p.bodyBattery.value}%;background:${recColor(p.bodyBattery.value)}"></i></div></div>`);
   return `<div class="card"><h2>Recuperación <b style="color:${recColor(d.recovery.score)}">${d.recovery.score == null ? "—" : d.recovery.score + "%"}</b></h2>${rows.join("") || '<div class="note">Sin datos.</div>'}
-    <div class="note">Puntaje estimado por NuTracker: HRV 40 %, sueño 30 %, FC en reposo 15 %, Body Battery 15 %. Garmin no entrega un % de recuperación como Whoop.</div></div>`;
+    <div class="note">Puntaje estimado por ATLAS: HRV 40 %, sueño 30 %, FC en reposo 15 %, Body Battery 15 %. Garmin no entrega un % de recuperación como Whoop.</div></div>`;
 }
 
 const PART_LBL = {totalDuration:"Duración", stress:"Estrés", awakeCount:"Despertares", restlessness:"Inquietud", remPercentage:"REM", lightPercentage:"Ligero", deepPercentage:"Profundo"};
@@ -682,9 +775,11 @@ function alertsCard(d){
 function planCard(d){
   const p = d.plan;
   if(!p) return "";
-  return `<div class="card plan"><h2>Plan para hoy <b>esfuerzo ${p.target[0]}–${p.target[1]}</b></h2>
-    <div class="ptitle">${esc(p.title)}</div><div class="pdetail">${esc(p.detail)}</div>
-    <ul class="reasons">${p.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>`;
+  const g = p.gym, ic = g ? ({push: "💪", pull: "🧗", legs: "🦵"})[g.day] || "🏋️" : "🏃";
+  const badge = g ? `<span class="mode ${g.mode}">${esc(g.mode.toUpperCase())}</span>` : `<span class="mode moderado">ESFUERZO ${p.target[0]}–${p.target[1]}</span>`;
+  return `<div class="card plan"><div class="phead"><span>Plan de hoy</span>${badge}</div>
+    <div class="pmain"><div class="pic">${ic}</div><div class="ptitle">${esc(p.title)}</div></div><div class="pdetail">${esc(p.detail)}</div>
+    <ul class="reasons">${p.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>${g && date === todayS && g.mode !== "hecho" && g.mode !== "descanso" ? `<button class="btn" data-tr="${g.day}">⌚ Armar ${esc(g.name)} y enviarlo al reloj</button>` : ""}</div>`;
 }
 
 /* ---------- comida del día (lo registrado en NuTracker) ---------- */
@@ -703,7 +798,7 @@ function foodCard(d){
       <div class="tile"><div class="l">Carbos</div><div class="n">${num(n.carb)}<small>g</small></div></div>
       <div class="tile"><div class="l">Grasas</div><div class="n">${num(n.fat)}<small>g</small></div></div></div>
     ${burned ? `<div class="note">Garmin: ${num(burned)} kcal gastadas ${today ? "hasta ahora" : "ese día"}.</div>` : ""}
-    <a class="btn${n.n ? " soft" : ""}" href="/?home=1">${today ? "＋ Registrar comida" : "Abrir NuTracker"}</a></div>`;
+    <a class="btn${n.n ? " soft" : ""}" href="/?home=1">${today ? "＋ Registrar comida" : "Abrir la comida"}</a></div>`;
 }
 
 let coachMsgs = [], coachBusy = false;
@@ -720,17 +815,18 @@ function drawCoach(){
   log.style.display = coachMsgs.length || coachBusy ? "flex" : "none";
   log.scrollTop = log.scrollHeight;
 }
-async function askCoach(text){
-  text = (text || "").trim(); if(!text || coachBusy) return;
+async function askCoach(text, voice){
+  text = (text || "").trim(); if(!text || coachBusy) return "";
   coachMsgs.push({role:"user", text}); coachBusy = true; drawCoach();
   try{
     const resp = await fetch("/api/coach-ask", {method:"POST", headers: hdr(), signal: AbortSignal.timeout(70000),
-      body: JSON.stringify({messages: coachMsgs.map(m => ({role: m.role, text: m.text})), date})});
+      body: JSON.stringify({messages: coachMsgs.map(m => ({role: m.role, text: m.text})), date, voice: !!voice})});
     const j = await resp.json().catch(() => ({}));
     if(!resp.ok) throw new Error(j.error || ("Error " + resp.status));
     coachMsgs.push({role:"ai", text: j.text || "No tengo respuesta, intenta de nuevo."});
   }catch(e){ coachMsgs.push({role:"ai", text:"⚠️ " + (e.name === "TimeoutError" ? "La IA tardó demasiado, intenta de nuevo." : (e.message || e))}); }
   coachBusy = false; drawCoach();
+  return coachMsgs[coachMsgs.length - 1].text;
 }
 function bindCoach(){
   drawCoach();
@@ -854,7 +950,7 @@ async function loadWeather(){
     try{
       const r = await fetch("/api/weather", {headers: hdr()});
       if(r.ok){ wx = await r.json(); wxAt = Date.now(); wxErr = null; }
-      else wxErr = r.status === 401 ? "Ingresa el PIN en NuTracker y vuelve." : ((await r.json().catch(() => ({}))).error || ("Error " + r.status));
+      else wxErr = r.status === 401 ? "Ingresa el PIN en la pantalla de comida y vuelve." : ((await r.json().catch(() => ({}))).error || ("Error " + r.status));
     }catch(e){ wxErr = "Sin conexión."; }
   }
   drawWeather();
@@ -884,7 +980,7 @@ function greetCard(d){
   const hello = hr < 6 ? "Buenas noches" : hr < 12 ? "Buenos días" : hr < 20 ? "Buenas tardes" : "Buenas noches";
   const [y,m,dd] = date.split("-").map(Number);
   const long = new Date(y, m-1, dd).toLocaleDateString("es-CL", {weekday:"long", day:"numeric", month:"long"});
-  return `<div class="greet"><div><small>${esc(long.charAt(0).toUpperCase() + long.slice(1))}</small><b>${date === todayS ? hello + ", Nico" : "Resumen del día"}</b></div><div class="wchip" id="wchip"></div></div>`;
+  return `<div class="greet"><div><small>${esc(long.charAt(0).toUpperCase() + long.slice(1))}</small><b>${date === todayS ? hello + ", Nico." + (d.plan && d.plan.gym ? "<em>" + ({fuerte: "Hoy toca darle.", moderado: "Hoy, con control.", ligero: "Hoy, día técnico.", descanso: "Hoy toca recuperar.", hecho: "Entreno listo ✓"})[d.plan.gym.mode] + "</em>" : "") : "Resumen del día"}</b></div><div class="wchip" id="wchip"></div></div>`;
 }
 function stripHtml(d){
   const x = d.day, h = d.hrv, b = d.bodyBattery;
@@ -936,7 +1032,7 @@ function render(isQuiet){
       ${ring(s && s.score, 100, "var(--sleep)", s && s.score != null ? s.score : "—", s ? hm(s.seconds) : "", "Sueño")}
       ${ring(d.strain, 21, "var(--strain)", num(d.strain,1), "de 21", "Esfuerzo")}
     </div>${stripHtml(d)}<div class="verdict">${verdict(d)}</div></div>
-    ${alertsCard(d)}<div id="wxslot"></div>${planCard(d)}${trainerCard()}${foodCard(d)}${coachCard()}
+    ${planCard(d)}${alertsCard(d)}<div id="wxslot"></div>${trainerCard()}${foodCard(d)}${coachCard()}
     ${sec("s-cuerpo","❤️","Cuerpo")}${recoveryCard(d)}${sleepCard(d)}${hrvCard(d)}${bodyBatteryCard(d)}${hrCard(d)}${dayCard(d)}
     ${sec("s-habitos","🧠","Hábitos y logros")}${journalCard(d)}${insightsCard(d)}${achievementsCard(d)}${weeklyCard()}
     ${sec("s-tend","📈","Tendencias")}${trendCard(d)}
@@ -960,7 +1056,7 @@ function render(isQuiet){
 const CK = "nt_garmin_cache";
 function readCache(dt){ try{ const c = JSON.parse(localStorage.getItem(CK)); return c && c.date === dt && c.data ? c : null; }catch(e){ return null; } }
 function writeCache(dt, j){ try{ localStorage.setItem(CK, JSON.stringify({date: dt, t: Date.now(), data: j})); }catch(e){} }
-function stamp(t, stale){ $("who").textContent = "Nico · " + (stale ? "datos de las " : "actualizado ") + clock(t); }
+function stamp(t, stale){ $("who").textContent = "Panel Garmin · " + (stale ? "datos de las " : "actualizado ") + clock(t); }
 
 let shownDate = null, loadedAt = 0, lastTxt = "";
 /* silent = refrescar sin borrar lo que ya está en pantalla */
@@ -972,13 +1068,13 @@ async function load(silent){
     weeklyText = null; lastTxt = ""; shownDate = null;
     const c = readCache(date);
     if(c){ data = c.data; shownDate = date; render(); stamp(c.t, true); }
-    else{ $("who").textContent = "Nico"; $("root").innerHTML = '<div class="state"><div class="spinner"></div>Cargando datos de Garmin…</div>'; }
+    else{ $("who").textContent = "Panel Garmin"; $("root").innerHTML = '<div class="state"><div class="spinner"></div>Cargando datos de Garmin…</div>'; }
   }
   $("btnReload").classList.add("spin");
   try{
     const resp = await fetch("/api/garmin?date=" + date, {headers: hdr()});
     if(my !== seq) return;
-    if(resp.status === 401) throw new Error("Necesitas el PIN de acceso: ábrelo primero desde NuTracker (pantalla principal) y vuelve.");
+    if(resp.status === 401) throw new Error("Necesitas el PIN de acceso: ábrelo primero desde la pantalla de comida y vuelve.");
     const j = await resp.json().catch(() => ({}));
     if(my !== seq) return;
     if(!resp.ok) throw new Error(j.error || ("Error " + resp.status));
@@ -998,13 +1094,18 @@ async function load(silent){
 /* ================= Entrenador: rutina PPL → reloj, y senderos → reloj =================
  * Vive en una hoja aparte (#trov) fuera de #root: los refrescos del panel no borran
  * lo que se está editando. La rutina del día se guarda en localStorage. */
-const TR_DAYS = [["push","💪","Push"],["pull","🧗","Pull"],["legs","🦵","Pierna"],["trail","🥾","Senderismo"]];
+const TR_DAYS = [["push","💪","Push"],["pull","🧗","Pull"],["legs","🦵","Pierna"],["custom","✍️","Libre"],["trail","🥾","Sendero"]];
 const tr = { tab: "push", plans: {}, catalog: null, ped: "", busy: false, sending: false, msg: null, write: null, trail: { q: "", res: null, det: null, busy: false } };
 try{
   const sv = JSON.parse(localStorage.getItem("nt_trainer") || "null");
-  if(sv){ tr.catalog = sv.catalog || null; if(sv.date === todayS) tr.plans = sv.plans || {}; }
+  if(sv){ tr.catalog = sv.catalog || null; tr.me = sv.me || null; if(sv.date === todayS) tr.plans = sv.plans || {}; }
 }catch(e){}
-const trSave = () => { try{ localStorage.setItem("nt_trainer", JSON.stringify({date: todayS, plans: tr.plans, catalog: tr.catalog})); }catch(e){} };
+let trMeT = null;
+function trMeSave(){
+  clearTimeout(trMeT);
+  trMeT = setTimeout(() => fetch("/api/sync", {method: "POST", headers: hdr(), body: JSON.stringify({ops: [{t: "trainer", pid: "p1", me: tr.me}]})}).catch(() => {}), 700);
+}
+const trSave = () => { try{ localStorage.setItem("nt_trainer", JSON.stringify({date: todayS, plans: tr.plans, catalog: tr.catalog, me: tr.me})); }catch(e){} };
 const trHav = (a, b) => { const R = 6371000, t = x => x*Math.PI/180, dl = t(b[0]-a[0]), dn = t(b[1]-a[1]);
   const h = Math.sin(dl/2)**2 + Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
 const trErr = e => e && e.name === "TimeoutError" ? "Tardó demasiado; inténtalo de nuevo." : (e && e.message) || String(e);
@@ -1028,7 +1129,7 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && $("trov").c
 async function trFetch(url, opts, ms){
   const r = await fetch(url, Object.assign({headers: hdr(), signal: AbortSignal.timeout(ms || 90000)}, opts || {}));
   const j = await r.json().catch(() => ({}));
-  if(r.status === 401 && j.pin) throw new Error("Necesitas el PIN: ábrelo primero desde NuTracker.");
+  if(r.status === 401 && j.pin) throw new Error("Necesitas el PIN: ábrelo primero desde la pantalla de comida.");
   if(!r.ok) throw Object.assign(new Error(j.error || ("Error " + r.status)), {code: j.code});
   return j;
 }
@@ -1037,7 +1138,7 @@ const trMsgHtml = () => tr.msg ? `<div class="${tr.msg.ok ? "trok" : "trerr"}">$
 function trRender(){
   $("trTabs").innerHTML = TR_DAYS.map(([k,ic,nm]) => `<button data-k="${k}" class="${k === tr.tab ? "on" : ""}">${ic} ${nm}</button>`).join("");
   $("trTabs").querySelectorAll("button").forEach(b => b.onclick = () => { if(tr.busy || tr.sending) return; tr.tab = b.dataset.k; tr.msg = null; trRender(); });
-  if(tr.tab === "trail"){ $("trBody").innerHTML = trTrailHtml(); trBindTrail(); }
+  if(tr.tab === "trail"){ $("trBody").innerHTML = trTrailHtml(); trBindTrail(); trMapInit(); }
   else{ $("trBody").innerHTML = trGymHtml(); trBindGym(); }
 }
 
@@ -1048,8 +1149,17 @@ const trSummary = p => {
 };
 function trGymHtml(){
   const p = tr.plans[tr.tab], nm = TR_DAYS.find(x => x[0] === tr.tab)[2];
-  let h = `<input class="trin" id="trPed" placeholder="¿Algo para hoy? (ej: tengo 45 min, me molesta el hombro)" value="${esc(tr.ped)}">
-    <button class="btn" id="trGen" ${tr.busy ? "disabled" : ""}>${tr.busy ? "Armando tu " + nm + "…" : p ? "↻ Volver a armar" : "✨ Armar rutina de " + nm}</button>`;
+  const cu = tr.tab === "custom", ped = (tr.peds || {})[tr.tab] || "";
+  const me = tr.me || {bw: 75, lifts: {banca: 80, remo_barra: 60, sentadilla: 80}}, L = me.lifts || {};
+  const mi = (k, l, v) => `<label>${l}<input type="number" inputmode="decimal" data-me="${k}" value="${v != null ? v : ""}"></label>`;
+  let h = `<details class="mepes"><summary>⚖️ Mis pesos: ${me.bw} kg · banca ${L.banca || "—"} · remo ${L.remo_barra || "—"} · sentadilla ${L.sentadilla || "—"}</summary>
+    <div class="note" style="margin:6px 0 0">Tu peso corporal y tus pesos de trabajo actuales: con ellos se calculan los kilos de referencia de cada ejercicio.</div>
+    <div class="exr" style="margin-top:8px"><div class="nums">${mi("bw", "Peso kg", me.bw)}${mi("banca", "Banca", L.banca)}${mi("remo_barra", "Remo barra", L.remo_barra)}${mi("sentadilla", "Sentadilla", L.sentadilla)}</div></div></details>`;
+  h += cu
+    ? `<div class="note" style="margin:0 0 8px">Cuéntale a la IA qué quieres entrenar hoy y te arma la sesión con los mismos principios (volumen, cercanía al fallo, descansos) y tus últimos kilos.</div>
+      <textarea class="trin" id="trPed" rows="3" placeholder="Ej: brazos y abdomen, 45 min · full body con mancuernas en casa · espalda y hombro posterior">${esc(ped)}</textarea>`
+    : `<input class="trin" id="trPed" placeholder="¿Algo para hoy? (ej: tengo 45 min, me molesta el hombro)" value="${esc(ped)}">`;
+  h += `<button class="btn" id="trGen" ${tr.busy ? "disabled" : ""}>${tr.busy ? (cu ? "Armando tu sesión…" : "Armando tu " + nm + "…") : p ? "↻ Volver a armar" : cu ? "✨ Armar mi sesión" : "✨ Armar rutina de " + nm}</button>`;
   if(p){
     if(p.nota || p.why) h += `<div class="trwhy">${p.ai ? "🤖 " : ""}${esc(p.nota || "")}${p.why ? (p.nota ? "<br>" : "") + "<i>" + esc(p.why) + "</i>" : ""}</div>`;
     h += `<input class="trin" id="trTit" style="margin-top:10px;font-weight:700" value="${esc(p.titulo)}" aria-label="Nombre de la rutina">`;
@@ -1061,24 +1171,30 @@ function trGymHtml(){
 }
 function trExRow(e, i){
   const cat = tr.catalog || [];
-  const opts = [["push","Push"],["pull","Pull"],["legs","Pierna"]].map(([g,gn]) =>
+  const opts = [["push","Push"],["pull","Pull"],["legs","Pierna"],["core","Core"]].map(([g,gn]) =>
     `<optgroup label="${gn}">${cat.filter(c => c.group === g).map(c => `<option value="${c.id}"${c.id === e.id ? " selected" : ""}>${esc(c.label)}</option>`).join("")}</optgroup>`).join("");
-  const f = (k, l, step) => `<div><label>${l}<input type="number" inputmode="decimal" min="0" step="${step || 1}" data-i="${i}" data-f="${k}" value="${e[k]}"></label></div>`;
-  return `<div class="exr"><div class="top1"><select data-i="${i}" data-f="id" aria-label="Ejercicio">${opts}</select>
+  const f = (k, l, step) => `<div><label>${l}<input type="number" inputmode="decimal" min="0" step="${step || 1}" data-i="${i}" data-f="${k}" value="${e[k]}"${k === "kg" && e.ref ? ' class="ref"' : ""}></label></div>`;
+  return `<div class="exr"><div class="top1"><span class="exn">${i + 1}</span><select data-i="${i}" data-f="id" aria-label="Ejercicio">${opts}</select>
     <button class="mini" data-mv="${i}" data-d="-1" aria-label="Subir">↑</button><button class="mini" data-mv="${i}" data-d="1" aria-label="Bajar">↓</button><button class="mini" data-rm="${i}" aria-label="Quitar">✕</button></div>
-    <div class="nums">${f("series","Series")}${f("reps","Reps")}${f("kg","Kg",0.5)}${f("descanso","Desc. s",15)}</div>
+    <div class="nums">${f("series","Series")}${f("reps","Reps")}${f("kg", e.ref ? "Kg ref." : "Kg", 0.5)}${f("descanso","Desc. s",15)}</div>
     ${e.nota ? `<div class="tip">💡 ${esc(e.nota)}</div>` : ""}</div>`;
 }
 function trBindGym(){
   const p = tr.plans[tr.tab];
-  $("trPed").oninput = e => tr.ped = e.target.value;
+  $("trBody").querySelectorAll("[data-me]").forEach(el => el.oninput = () => {
+    tr.me = tr.me || {bw: 75, lifts: {banca: 80, remo_barra: 60, sentadilla: 80}};
+    const v = Number(el.value) || null, k = el.dataset.me;
+    if(k === "bw") tr.me.bw = v; else { tr.me.lifts = tr.me.lifts || {}; tr.me.lifts[k] = v; }
+    trSave(); trMeSave();
+  });
+  $("trPed").oninput = e => { tr.peds = tr.peds || {}; tr.peds[tr.tab] = e.target.value; };
   $("trGen").onclick = trGenerate;
   if(!p) return;
   $("trTit").oninput = e => { p.titulo = e.target.value; trSave(); };
   $("trBody").querySelectorAll("[data-f]").forEach(el => {
     const e = p.ejercicios[+el.dataset.i], f = el.dataset.f;
     if(f === "id") el.onchange = () => { e.id = el.value; e.nota = ""; trSave(); trRender(); };
-    else el.oninput = () => { e[f] = Math.max(0, Number(el.value) || 0); trSave(); $("trSum").textContent = trSummary(p); };
+    else el.oninput = () => { e[f] = Math.max(0, Number(el.value) || 0); if(f === "kg") e.ref = false; trSave(); $("trSum").textContent = trSummary(p); };
   });
   $("trBody").querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
     const i = +b.dataset.mv, j = i + (+b.dataset.d), L = p.ejercicios;
@@ -1088,18 +1204,21 @@ function trBindGym(){
   $("trBody").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { p.ejercicios.splice(+b.dataset.rm, 1); trSave(); trRender(); });
   $("trAdd").onclick = () => {
     const used = new Set(p.ejercicios.map(e => e.id));
-    const c = (tr.catalog || []).find(c => c.group === tr.tab && !used.has(c.id)) || (tr.catalog || [])[0];
+    const grp = tr.tab === "custom" ? ((tr.catalog || []).find(c => c.id === (p.ejercicios[p.ejercicios.length - 1] || {}).id) || {}).group : tr.tab;
+    const c = (tr.catalog || []).find(c => c.group === grp && !used.has(c.id)) || (tr.catalog || [])[0];
     if(!c) return;
     p.ejercicios.push({id: c.id, series: 3, reps: 10, kg: 0, descanso: 90, nota: ""}); trSave(); trRender();
   };
   $("trSend").onclick = trSend;
 }
 async function trGenerate(){
+  if(tr.tab === "custom" && !((tr.peds || {}).custom || "").trim()){ tr.msg = {ok: false, html: "Escribe qué quieres entrenar hoy."}; trRender(); return $("trPed").focus(); }
   tr.busy = true; tr.msg = null; trRender();
   const tab = tr.tab;
   try{
-    const j = await trFetch("/api/workout/plan", {method:"POST", body: JSON.stringify({day: tab, pedido: tr.ped, date: todayS})}, 90000);
+    const j = await trFetch("/api/workout/plan", {method:"POST", body: JSON.stringify({day: tab, pedido: (tr.peds || {})[tab] || "", date: todayS})}, 90000);
     tr.catalog = j.catalog;
+    if(j.me) tr.me = j.me;
     if(j.hasGarminWrite != null){ tr.write = j.hasGarminWrite; trConRender(); }
     tr.plans[tab] = Object.assign(j.plan, {ai: j.ai, why: j.why});
     trSave();
@@ -1187,7 +1306,7 @@ function trLinks(d){
   const q = encodeURIComponent(d.name.replace(/ · acceso d+$/, ""));
   const osm = /^rd+$/.test(d.id || "") ? "https://www.openstreetmap.org/relation/" + d.id.slice(1) : `https://www.openstreetmap.org/?mlat=${d.start[0]}&mlon=${d.start[1]}#map=14/${d.start[0]}/${d.start[1]}`;
   const a = (u, t) => `<a class="qchip" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;margin:6px 6px 0 0">${t}</a>`;
-  return `<div style="margin-top:10px"><div class="note" style="margin:0">Revísalo con fotos y comentarios de otros:</div>${a("https://www.google.com/search?q=" + q + "+wikiloc", "Wikiloc ↗")}${a("https://www.alltrails.com/search?q=" + q, "AllTrails ↗")}${a(osm, "OpenStreetMap ↗")}${a(`https://www.google.com/maps/dir/?api=1&destination=${d.start[0]},${d.start[1]}`, "Cómo llegar al inicio ↗")}</div>`;
+  return `<div style="margin-top:10px"><div class="note" style="margin:0">Revísalo con fotos y comentarios de otros:</div>${a("https://www.google.com/search?q=" + q + "+wikiloc", "Wikiloc ↗")}${a("https://www.alltrails.com/search?q=" + q, "AllTrails ↗")}${a(osm, "OpenStreetMap ↗")}</div>`;
 }
 function trProfile(pts){
   const W = 600, H = 130, L = 34, B = 18, ds = [0];
@@ -1205,7 +1324,7 @@ function trDetHtml(d){
   return `<button class="qchip" id="trBack" style="margin-top:12px">‹ ${d.local ? "Volver" : "Resultados"}</button>
     <h3 style="margin:12px 0 2px;font-size:16px">${esc(d.name)}</h3>${d.info ? `<div class="note" style="margin-top:2px">${esc(d.info)}</div>` : ""}
     <div class="trstats">${st((d.dist / 1000).toFixed(1), "km")}${st(d.up != null ? "+" + d.up : "—", "m subida")}${st(d.max != null ? d.max : "—", "m máx")}${st(d.hours != null ? d.hours + " h" : "—", d.kind === "cumbre" ? "solo ida" : "aprox.")}</div>
-    ${trDiff(d)}${trTopo(d.pts)}${d.pts.every(p => p[2] != null) ? trProfile(d.pts) : ""}
+    ${trDiff(d)}${trMapHtml()}<div class="note" style="margin-top:10px">Cómo llegar al inicio:</div><div class="navrow">${trGlink(d.start[0], d.start[1], d.name)}</div>${d.pts.every(p => p[2] != null) ? trProfile(d.pts) : ""}
     <div class="row2"><button class="btn" id="trSendC" ${tr.sending ? "disabled" : ""}>${tr.sending ? "Enviando…" : "⌚ Enviar al reloj"}</button><button class="btn sec2" id="trDl" style="width:auto;padding:13px 16px">⬇ GPX</button></div>
     ${trLinks(d)}<div class="note">🟢 inicio · 🔴 fin${d.local ? "" : " · rutas © colaboradores de OpenStreetMap"}</div>`;
 }
@@ -1213,16 +1332,20 @@ function trTrailHtml(){
   const t = tr.trail;
   let h = `<div class="row2"><input class="trin" id="trQ" placeholder="Sendero o cerro (ej: Cerro La Campana)" value="${esc(t.q)}" enterkeyhint="search">
     <button class="btn" id="trGo" style="width:auto;margin-top:0;padding:0 18px" ${t.busy ? "disabled" : ""}>Buscar</button></div>
+    <button class="btn sec2" id="trNear" ${t.busy ? "disabled" : ""}>📍 Senderos cerca de mí</button>
     <div class="note">Gratis: busca en OpenStreetMap desde el servidor, sin depender de tu PC. Si OSM está saturado puede tardar hasta un minuto.</div>`;
+  if(!t.busy && !t.det) h += trMapHtml();
   if(t.busy) h += `<div class="state" style="padding:26px 10px"><div class="spinner"></div>${esc(t.busy)}</div>`;
   else if(t.det) h += trDetHtml(t.det);
   else if(t.res){
     const r = t.res;
+    if(r.near) h += `<div class="note" style="margin-top:12px">📍 <b style="color:var(--text)">${r.near === "zona" ? "En la zona del mapa" : "Cerca de tu ubicación"}</b> (hasta 20 km) · toca una ruta en el mapa o en la lista</div>` +
+      (r.peaks && r.peaks.length ? `<div class="note">⛰️ Cerros para subir: ${r.peaks.map((p, i) => `<button class="qchip" data-pk="${i}" style="margin:4px 4px 0 0">${esc(p.name)} <span style="color:var(--muted)">${p.region ? esc(p.region) + " · " : ""}${(p.away / 1000).toFixed(1)} km</span></button>`).join("")}</div>` : "");
     if(r.place) h += `<div class="note" style="margin-top:12px">📍 <b style="color:var(--text)">${esc(r.place.name)}</b>${r.place.region ? " · " + esc(r.place.region) : ""}</div>`;
     if(r.places && r.places.length > 1) h += `<div class="note">¿Otro lugar con ese nombre? ${r.places.map((p, i) => p.lat === (r.place && r.place.lat) && p.lon === r.place.lon ? "" :
       `<button class="qchip" data-pl="${i}" style="margin:4px 4px 0 0">${esc(p.name)} <span style="color:var(--muted)">${esc(p.region)}</span></button>`).join("")}</div>`;
     h += r.results.map((x, i) => `<div class="trres" data-ri="${i}" role="button" tabindex="0">${trSvg(x.preview, 74, 74)}<div><b>${esc(x.name)}</b>
-      <small>${(x.dist / 1000).toFixed(1)} km · ${x.kind === "cumbre" ? "ruta hasta la cumbre" : "ruta de senderismo"}${x.loop ? " · circular" : ""}${x.info ? "<br>" + esc(x.info) : ""}</small></div></div>`).join("");
+      <small>${(x.dist / 1000).toFixed(1)} km · ${x.kind === "cumbre" ? "ruta hasta la cumbre" : x.kind === "sendero" ? "sendero" : "ruta de senderismo"}${x.away != null ? " · a " + (x.away / 1000).toFixed(1) + " km de ti" : ""}${x.loop ? " · circular" : ""}${x.info ? "<br>" + esc(x.info) : ""}</small><div onclick="event.stopPropagation()" style="margin-top:4px">${trGlink(x.start[0], x.start[1], x.name)}</div></div></div>`).join("");
     if(r.msg) h += `<div class="trerr">${esc(r.msg)}</div>`;
   }
   if(!t.busy && !t.det) h += `<label class="ghost" style="display:block;text-align:center">📂 Subir un GPX (Wikiloc, AllTrails…)<input type="file" id="trGpx" accept=".gpx,application/gpx+xml" hidden></label>`;
@@ -1233,6 +1356,8 @@ function trBindTrail(){
   $("trQ").oninput = e => t.q = e.target.value;
   $("trQ").onkeydown = e => { if(e.key === "Enter") trSearch(); };
   $("trGo").onclick = () => trSearch();
+  if($("trNear")) $("trNear").onclick = trNearby;
+  $("trBody").querySelectorAll("[data-pk]").forEach(b => b.onclick = () => trSearch(t.res.peaks[+b.dataset.pk]));
   $("trBody").querySelectorAll("[data-pl]").forEach(b => b.onclick = () => trSearch(t.res.places[+b.dataset.pl]));
   $("trBody").querySelectorAll("[data-ri]").forEach(b => {
     b.onclick = () => trDetail(t.res.results[+b.dataset.ri]);
@@ -1243,10 +1368,24 @@ function trBindTrail(){
   if($("trDl")) $("trDl").onclick = () => trGpxDownload(t.det);
   if($("trGpx")) $("trGpx").onchange = e => trGpxUpload(e.target.files[0]);
 }
+async function trNearby(){
+  const t = tr.trail;
+  if(!navigator.geolocation){ tr.msg = {ok: false, html: "Este navegador no permite ver tu ubicación."}; return trRender(); }
+  t.busy = "Buscando tu ubicación…"; t.det = null; tr.msg = null; trRender();
+  let pos;
+  try{ pos = await new Promise((ok, ko) => navigator.geolocation.getCurrentPosition(ok, ko, {enableHighAccuracy: false, timeout: 15000, maximumAge: 300000})); }
+  catch(e){
+    t.busy = false;
+    tr.msg = {ok: false, html: "⚠️ " + (e.code === 1 ? "No diste permiso de ubicación. Actívalo para este sitio en el navegador y vuelve a intentar." : "No pude obtener tu ubicación; intenta de nuevo.")};
+    return trRender();
+  }
+  t.me = {lat: pos.coords.latitude, lon: pos.coords.longitude};
+  return trNearbyAt(t.me.lat, t.me.lon, true);
+}
 async function trSearch(place){
   const t = tr.trail;
   if(!place && (t.q || "").trim().length < 3) return $("trQ").focus();
-  const prevPlaces = place && t.res ? t.res.places : null;
+  const prevPlaces = place && t.res && !t.res.near ? t.res.places : null;
   t.busy = "Buscando en OpenStreetMap…"; t.det = null; tr.msg = null; trRender();
   try{
     const qs = "q=" + encodeURIComponent(place ? place.name : t.q.trim()) + (place ? "&lat=" + place.lat + "&lon=" + place.lon : "");
@@ -1274,7 +1413,7 @@ async function trSendCourse(){
 }
 function trGpxDownload(d){
   const x = s => String(s).replace(/[<&>"]/g, c => ({"<":"&lt;","&":"&amp;",">":"&gt;",'"':"&quot;"}[c]));
-  const g = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="NuTracker" xmlns="http://www.topografix.com/GPX/1/1">' +
+  const g = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ATLAS" xmlns="http://www.topografix.com/GPX/1/1">' +
     `<metadata><name>${x(d.name)}</name></metadata><trk><name>${x(d.name)}</name><trkseg>` +
     d.pts.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}">${p[2] != null ? "<ele>" + p[2] + "</ele>" : ""}</trkpt>`).join("") + "</trkseg></trk></gpx>";
   const a = document.createElement("a");
@@ -1325,7 +1464,7 @@ function trConRender(){
   $("trConBody").innerHTML = `<p style="margin-top:8px">${tr.write
       ? "Tu cuenta de Garmin está conectada: las rutinas y recorridos se envían desde el servidor, sin tu PC."
       : "Para enviar al reloj hace falta un permiso de tu cuenta Garmin que dura ~1 año."}</p>
-    <p style="margin-top:8px">Cómo obtenerlo (una vez, en tu PC): corre <code>python tools/garmin_token.py</code>. Te pide correo, contraseña y el código de verificación de Garmin; no se guardan ni se mandan a NuTracker. Copia el texto que muestra al final y pégalo aquí:</p>
+    <p style="margin-top:8px">Cómo obtenerlo (una vez, en tu PC): corre <code>python tools/garmin_token.py</code>. Te pide correo, contraseña y el código de verificación de Garmin; no se guardan ni se mandan a ATLAS. Copia el texto que muestra al final y pégalo aquí:</p>
     <textarea class="trin" id="trTok" rows="3" placeholder='{"oauth_token": "…", "oauth_token_secret": "…"}' style="margin-top:8px;font-size:12px;resize:vertical"></textarea>
     <div class="row2"><button class="btn" id="trTokSave">Guardar</button>${tr.write ? '<button class="btn sec2" id="trTokDel" style="width:auto;padding:13px 16px">Desconectar</button>' : ""}</div><div id="trTokMsg"></div>`;
   $("trTokSave").onclick = () => trTokSet($("trTok").value.trim());
@@ -1342,6 +1481,114 @@ async function trTokSet(v){
     tr.write = null; await trStatus();
     say(true, v ? "Guardado ✓ Ya puedes enviar rutinas y senderos al reloj." : "Desconectado.");
   }catch(e){ say(false, "⚠️ " + esc(trErr(e))); }
+}
+
+/* ---------- mapa interactivo (Leaflet + OpenTopoMap, gratis) ---------- */
+let trLP = null, trMapObj = null;
+function trLeaflet(){
+  if(window.L) return Promise.resolve(window.L);
+  if(trLP) return trLP;
+  trLP = new Promise((ok, ko) => {
+    const c = document.createElement("link");
+    c.rel = "stylesheet"; c.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+    document.head.appendChild(c);
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    s.onload = () => ok(window.L);
+    s.onerror = () => { trLP = null; ko(new Error("No se pudo cargar el mapa")); };
+    document.head.appendChild(s);
+  });
+  return trLP;
+}
+/* cómo llegar: Google Maps, Waze y Amap (高德, la que se usa en China); en China va primero Amap */
+const trInChina = (lat, lon) => lat > 18 && lat < 54 && lon > 73 && lon < 135;
+const trNav = (lat, lon, name) => {
+  const g = ["Google Maps", "https://www.google.com/maps/dir/?api=1&destination=" + lat + "," + lon + "&travelmode=driving"];
+  const w = ["Waze", "https://waze.com/ul?ll=" + lat + "," + lon + "&navigate=yes"];
+  const a = ["高德 Amap", "https://uri.amap.com/navigation?to=" + lon + "," + lat + "," + encodeURIComponent(name || "Sendero") + "&mode=car&coordinate=wgs84&callnative=1"];
+  return trInChina(lat, lon) ? [a, g, w] : [g, w, a];
+};
+const trGlink = (lat, lon, name) => trNav(lat, lon, name).map(([t, u], i) => `<a class="pbtn" href="${u}" target="_blank" rel="noopener">${i ? "" : "🚗 "}${t}</a>`).join(" ");
+const TR_COLS = ["#e11d48", "#7c3aed", "#0891b2", "#ea580c", "#16a34a", "#db2777", "#2563eb", "#ca8a04"];
+function trPop(x, i){
+  return `<b>${esc(x.name)}</b><br><span style="color:#555">${(x.dist / 1000).toFixed(1)} km${x.away != null ? " · a " + (x.away / 1000).toFixed(1) + " km de ti" : ""}</span>
+    <div style="margin-top:6px"><button class="pbtn" data-rim="${i}">Ver detalle</button> ${trGlink(x.start[0], x.start[1], x.name)}</div>`;
+}
+function trMapHtml(){
+  return `<div class="lmap"><div id="trLMap"></div>
+    ${tr.trail.det ? "" : '<button class="lbtn" id="trArea">🔎 Buscar senderos en esta zona</button><button class="lbtn2" id="trLoc" title="Senderos cerca de mí" aria-label="Senderos cerca de mí">📍</button>'}</div>`;
+}
+async function trMapInit(){
+  const el = $("trLMap");
+  if(!el) return;
+  const t = tr.trail, det = t.det;
+  let L;
+  try{ L = await trLeaflet(); }
+  catch(e){
+    if(document.body.contains(el)) el.outerHTML = det ? trTopo(det.pts) : '<div class="note" style="padding:20px">No se pudo cargar el mapa interactivo (¿sin internet?).</div>';
+    return;
+  }
+  if(!document.body.contains(el)) return;
+  if(trMapObj){ trMapObj.remove(); trMapObj = null; }
+  const map = L.map(el, {zoomControl: true, tap: true});
+  trMapObj = map;
+  L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {maxZoom: 17, subdomains: "abc",
+    attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · OpenTopoMap'}).addTo(map);
+  const pts = [];
+  if(t.me){
+    L.circleMarker([t.me.lat, t.me.lon], {radius: 8, color: "#fff", weight: 3, fillColor: "#3b82f6", fillOpacity: 1}).addTo(map).bindTooltip("Estás aquí");
+    if(!det) pts.push([t.me.lat, t.me.lon]);
+  }
+  if(det){
+    const line = det.pts.map(p => [p[0], p[1]]);
+    L.polyline(line, {color: "#fff", weight: 8, opacity: .85}).addTo(map);
+    L.polyline(line, {color: "#e11d48", weight: 4}).addTo(map);
+    const a = line[0], b = line[line.length - 1];
+    L.circleMarker(b, {radius: 7, color: "#fff", weight: 3, fillColor: "#dc2626", fillOpacity: 1}).addTo(map).bindTooltip("Fin");
+    L.circleMarker(a, {radius: 7, color: "#fff", weight: 3, fillColor: "#16a34a", fillOpacity: 1}).addTo(map)
+      .bindPopup(`<b>Inicio</b><div style="margin-top:6px">${trGlink(a[0], a[1], det.name)}</div>`);
+    map.fitBounds(line, {padding: [24, 24]});
+  }else{
+    const r = t.res;
+    if(r){
+      (r.results || []).forEach((x, i) => {
+        const col = TR_COLS[i % TR_COLS.length];
+        L.polyline(x.preview, {color: "#fff", weight: 7, opacity: .7}).addTo(map);
+        L.polyline(x.preview, {color: col, weight: 4}).addTo(map).bindPopup(trPop(x, i));
+        L.circleMarker(x.start, {radius: 6, color: "#fff", weight: 2, fillColor: col, fillOpacity: 1}).addTo(map).bindPopup(trPop(x, i));
+        pts.push(...x.preview);
+      });
+      (r.peaks || []).forEach((p, i) => {
+        L.marker([p.lat, p.lon], {icon: L.divIcon({className: "pkic", html: "⛰️", iconSize: [24, 24], iconAnchor: [12, 12]})}).addTo(map)
+          .bindPopup(`<b>${esc(p.name)}</b>${p.region ? "<br>" + esc(p.region) : ""}<div style="margin-top:6px"><button class="pbtn" data-pkm="${i}">Ruta a la cumbre</button> ${trGlink(p.lat, p.lon, p.name)}</div>`);
+        pts.push([p.lat, p.lon]);
+      });
+      if(r.place) pts.push([r.place.lat, r.place.lon]);
+    }
+    // conservar el encuadre si ya se vio este resultado; si es nuevo, encuadrar todo
+    if(t.view && t.fitted === r) map.setView(t.view, t.zoom);
+    else if(pts.length > 1) map.fitBounds(pts, {padding: [26, 26], maxZoom: 15});
+    else map.setView(pts[0] || t.view || [-33.45, -70.6], pts.length ? 13 : (t.zoom || 10));
+    t.fitted = r;
+    map.on("moveend", () => { const c = map.getCenter(); t.view = [c.lat, c.lng]; t.zoom = map.getZoom(); });
+  }
+  map.on("popupopen", e => {
+    const n = e.popup.getElement();
+    n.querySelectorAll("[data-rim]").forEach(x => x.onclick = () => trDetail(t.res.results[+x.dataset.rim]));
+    n.querySelectorAll("[data-pkm]").forEach(x => x.onclick = () => trSearch(t.res.peaks[+x.dataset.pkm]));
+  });
+  if($("trArea")) $("trArea").onclick = () => { const c = map.getCenter(); trNearbyAt(c.lat, c.lng, false); };
+  if($("trLoc")) $("trLoc").onclick = trNearby;
+  setTimeout(() => map.invalidateSize(), 60);
+}
+async function trNearbyAt(lat, lon, isMe){
+  const t = tr.trail;
+  t.busy = isMe ? "Buscando senderos cerca de ti…" : "Buscando senderos en esta zona…"; t.det = null; tr.msg = null; trRender();
+  try{
+    t.res = await trFetch("/api/trails?near=1&lat=" + Number(lat).toFixed(4) + "&lon=" + Number(lon).toFixed(4), null, 200000);
+    if(!isMe) t.res.near = "zona";
+  }catch(e){ tr.msg = {ok: false, html: "⚠️ " + esc(trErr(e))}; }
+  t.busy = false; trRender();
 }
 
 buildNav();
@@ -1362,6 +1609,110 @@ if("serviceWorker" in navigator){
   });
 }
 $("btnTrainer").onclick = () => trOpen();
+/* ---------- voz de ATLAS: escucha (dictado del navegador o /api/transcribe) y responde con la voz del teléfono ---------- */
+const V = {st: "idle", rec: null, mr: null, ctx: null};
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function vSet(st, txt){ V.st = st; $("vov").className = "vov on " + st; $("vSt").textContent = txt; }
+function vChime(up){ // tono corto estilo interfaz
+  try{
+    const c = V.ctx || (V.ctx = new (window.AudioContext || window.webkitAudioContext)()); c.resume();
+    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+    o.type = "sine"; o.frequency.setValueAtTime(up ? 660 : 990, t); o.frequency.exponentialRampToValueAtTime(up ? 990 : 660, t + .12);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .22);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + .25);
+  }catch(e){}
+}
+const V_PREF = ["Jorge", "Diego", "Juan", "Carlos", "Andrés", "Pablo", "Raul", "Raúl", "Jorge", "Google español de Estados Unidos", "Google español", "Paulina", "Mónica", "Marisol"];
+function vVoices(){ return (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^es/i.test(v.lang)); }
+function vPick(){
+  const vs = vVoices(), saved = localStorage.getItem("nt_voice");
+  return vs.find(v => v.name === saved) || V_PREF.map(n => vs.find(v => v.name.includes(n))).find(Boolean) || vs[0] || null;
+}
+function vFillVoices(){
+  const sel = $("vVoice"), vs = vVoices(), cur = vPick();
+  sel.innerHTML = vs.length ? vs.map(v => `<option value="${esc(v.name)}"${cur && v.name === cur.name ? " selected" : ""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("") : "<option>Voz del sistema</option>";
+}
+function vSpeak(text){
+  return new Promise(ok => {
+    if(!window.speechSynthesis || !text){ ok(); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}•*#_]/gu, "").replace(/\s+/g, " "));
+    const v = vPick(); if(v){ u.voice = v; u.lang = v.lang; } else u.lang = "es-CL";
+    u.rate = 1.03; u.pitch = 0.85; // un poco más grave y calmado
+    u.onend = u.onerror = () => ok();
+    speechSynthesis.speak(u);
+  });
+}
+async function vAnswer(q){
+  q = (q || "").trim();
+  if(!q){ vSet("idle", "No te escuché · toca para hablar"); return; }
+  $("vQ").textContent = "“" + q + "”"; $("vA").textContent = "";
+  vSet("think", "Pensando…");
+  const a = await askCoach(q, true) || "";
+  if(!$("vov").classList.contains("on")) return;
+  $("vA").textContent = a.replace(/^⚠️\s*/, "");
+  vSet("speak", "ATLAS");
+  vChime(false);
+  await vSpeak(a.replace(/^⚠️\s*/, ""));
+  if(V.st === "speak") vSet("idle", "Toca para seguir hablando");
+}
+async function vRecord(){ // sin dictado nativo: grabar y transcribir en el servidor
+  if(V.mr){ V.mr.stop(); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ vSet("idle", "Tu navegador no permite usar el micrófono"); return; }
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio: true}); }catch(e){ vSet("idle", "Sin permiso de micrófono"); return; }
+  const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+  const mr = V.mr = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined), parts = [];
+  mr.ondataavailable = e => e.data.size && parts.push(e.data);
+  mr.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); V.mr = null;
+    vSet("think", "Transcribiendo…");
+    try{
+      const blob = new Blob(parts, {type: mr.mimeType || "audio/webm"});
+      const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
+      const resp = await fetch("/api/transcribe", {method: "POST", headers: hdr(), body: JSON.stringify({audio: b64, mediaType: blob.type})});
+      const j = await resp.json().catch(() => ({}));
+      if(!resp.ok) throw new Error(j.error || "Error " + resp.status);
+      vAnswer(j.text);
+    }catch(e){ vSet("idle", "⚠️ " + (e.message || e)); }
+  };
+  mr.start(); vSet("listen", "Escuchando… toca para terminar");
+  setTimeout(() => { if(V.mr === mr && mr.state === "recording") mr.stop(); }, 15000);
+}
+function vListen(){
+  if(window.speechSynthesis){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(" ")); } // iOS: habilita la voz con este toque
+  if(V.st === "speak"){ vSet("idle", "Toca para hablar"); return; }
+  if(V.st === "think") return;
+  vChime(true);
+  if(!SR){ vRecord(); return; }
+  if(V.rec){ V.rec.stop(); return; }
+  const r = V.rec = new SR();
+  r.lang = "es-CL"; r.interimResults = true; r.maxAlternatives = 1;
+  let fin = "";
+  r.onresult = e => { let t = ""; for(const x of e.results){ t += x[0].transcript; if(x.isFinal) fin = t; } $("vQ").textContent = t; };
+  r.onerror = e => { V.rec = null; if(e.error === "not-allowed") vSet("idle", "Sin permiso de micrófono"); else if(e.error !== "no-speech" && e.error !== "aborted"){ V.st = "fallback"; vRecord(); } };
+  r.onend = () => { V.rec = null; if(V.st === "listen") vAnswer(fin || $("vQ").textContent); };
+  $("vQ").textContent = ""; $("vA").textContent = "";
+  vSet("listen", "Escuchando…");
+  try{ r.start(); }catch(e){ V.rec = null; vRecord(); }
+}
+function vOpen(){ vFillVoices(); $("vov").classList.add("on"); vSet("idle", "Toca para hablar"); document.body.style.overflow = "hidden"; }
+function vClose(){
+  if(V.rec) try{ V.rec.abort(); }catch(e){}
+  if(V.mr && V.mr.state === "recording") V.mr.stop();
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  V.st = "idle"; $("vov").className = "vov"; document.body.style.overflow = "";
+}
+if(window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if($("vov").classList.contains("on")) vFillVoices(); };
+$("btnVoice").onclick = vOpen;
+$("vClose").onclick = vClose;
+$("vOrb").onclick = vListen;
+$("vVoice").onchange = e => localStorage.setItem("nt_voice", e.target.value);
+$("vTest").onclick = () => vSpeak("Buenos días, señor. Todos los sistemas en orden. Cuando quiera, empezamos.");
+if(location.hash === "#voz") vOpen();
+$("tbHome").onclick = () => window.scrollTo({top: 0, behavior: "smooth"});
+$("tbTrend").onclick = () => { const el = $("s-tend"); if(el) el.scrollIntoView({behavior: "smooth", block: "start"}); };
+$("tbGym").onclick = () => trOpen((data && data.plan && data.plan.gym && data.plan.gym.day) || "push");
 if(/^#(entrenador|sendero)$/.test(location.hash)) trOpen(location.hash === "#sendero" ? "trail" : "push");
 load();
 loadWeather();
