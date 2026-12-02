@@ -421,26 +421,6 @@
   .tabbar .cam{width:62px; height:62px; min-width:0; margin-top:-30px; padding:0; justify-content:center; border-radius:22px; background:linear-gradient(135deg,#5eead4,#0ea5a4); font-size:26px; border:4px solid #05070d; box-shadow:0 10px 30px rgba(14,165,164,.55);}
   .tabbar .cam:active{transform:scale(.94);}
 
-  /* ===== voz de ATLAS ===== */
-  .vov{position:fixed; inset:0; z-index:70; display:none; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:30px 24px calc(30px + env(safe-area-inset-bottom)); background:radial-gradient(circle at 50% 42%, rgba(14,165,164,.22), rgba(3,5,10,.97) 60%); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); text-align:center;}
-  .vov.on{display:flex;}
-  .vorb{width:150px; height:150px; border-radius:50%; border:none; cursor:pointer; position:relative; background:radial-gradient(circle at 35% 30%, #a7f3e6, #2dd4bf 35%, #0ea5a4 62%, #064e4b); box-shadow:0 0 60px rgba(45,212,191,.45), inset 0 -10px 30px rgba(0,0,0,.35); transition:transform .3s;}
-  .vorb::before, .vorb::after{content:""; position:absolute; inset:-14px; border-radius:50%; border:2px solid rgba(94,234,212,.35); opacity:0;}
-  .vov.listen .vorb::before, .vov.speak .vorb::before{animation:vring 1.6s ease-out infinite;}
-  .vov.listen .vorb::after, .vov.speak .vorb::after{animation:vring 1.6s ease-out .8s infinite;}
-  .vov.listen .vorb{transform:scale(1.06);}
-  .vov.think .vorb{animation:vspin 1.2s linear infinite; background:conic-gradient(from 0deg, #0ea5a4, #a7f3e6, #0ea5a4, #064e4b, #0ea5a4);}
-  .vov.speak .vorb{animation:vbeat .5s ease-in-out infinite alternate;}
-  @keyframes vring{0%{transform:scale(.9); opacity:.9;} 100%{transform:scale(1.5); opacity:0;}}
-  @keyframes vspin{to{transform:rotate(360deg);}}
-  @keyframes vbeat{to{transform:scale(1.08);}}
-  .vst{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:#5eead4; font-weight:700; min-height:15px;}
-  .vq{font-size:15px; color:#9aa6bd; min-height:20px; max-width:440px;}
-  .va{font-size:19px; font-weight:600; line-height:1.45; max-width:460px; min-height:28px; white-space:pre-line;}
-  .vbar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:6px;}
-  .vbar select{max-width:210px; background:rgba(255,255,255,.06); border:1px solid var(--border); color:var(--text); border-radius:12px; padding:9px; font-weight:600; font-size:13px; font-family:inherit;}
-  .vbar button{background:rgba(255,255,255,.06); border:1px solid var(--border); color:var(--text); border-radius:12px; padding:9px 14px; font-weight:700; font-size:13px; font-family:inherit; cursor:pointer;}
-  .vx{position:absolute; top:calc(16px + env(safe-area-inset-top)); right:16px; width:42px; height:42px; border-radius:14px; background:rgba(255,255,255,.07); border:1px solid var(--border); color:var(--text); font-size:18px; cursor:pointer;}
 </style>
 </head>
 <body>
@@ -450,7 +430,6 @@
     <a class="iconbtn" href="/?home=1" title="Comida" aria-label="Ir a la comida">‹</a>
     <h1 style="flex:1;margin-left:12px"><svg class="mk" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0ea5a4"/></linearGradient></defs><path d="M92 404 256 108l164 296" fill="none" stroke="url(#agg)" stroke-width="48" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 312h52l22-42 30 84 24-62 16 20h66" fill="none" stroke="#f3f5fb" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="gt">ATLAS</span><span class="nk">NICO</span><small id="who">Panel Garmin</small></h1>
     <button class="iconbtn" id="btnTrainer" title="Entrenador" aria-label="Entrenador" style="margin-right:8px">🏋️</button>
-    <button class="iconbtn" id="btnVoice" title="Hablar con ATLAS" aria-label="Hablar con ATLAS" style="margin-right:8px">🎙️</button>
     <button class="iconbtn" id="btnReload" title="Actualizar" aria-label="Actualizar">⟳</button>
   </div>
   <nav class="nav" id="nav"></nav>
@@ -462,14 +441,6 @@
   <button id="tbTrend"><span class="i">📈</span>Tendencias</button>
   <button id="tbGym"><span class="i">🏋️</span>Entreno</button>
 </nav>
-<div class="vov" id="vov" role="dialog" aria-label="Hablar con ATLAS">
-  <button class="vx" id="vClose" aria-label="Cerrar">✕</button>
-  <div class="vst" id="vSt">Toca para hablar</div>
-  <button class="vorb" id="vOrb" aria-label="Hablar"></button>
-  <div class="vq" id="vQ"></div>
-  <div class="va" id="vA">¿En qué te ayudo, señor?</div>
-  <div class="vbar"><select id="vVoice" aria-label="Voz"></select><button id="vTest">Probar voz</button></div>
-</div>
 <div class="datebar">
   <button class="iconbtn" id="prev" aria-label="Día anterior">‹</button>
   <div class="lbl" id="dateLbl" role="button" tabindex="0"></div>
@@ -815,18 +786,17 @@ function drawCoach(){
   log.style.display = coachMsgs.length || coachBusy ? "flex" : "none";
   log.scrollTop = log.scrollHeight;
 }
-async function askCoach(text, voice){
-  text = (text || "").trim(); if(!text || coachBusy) return "";
+async function askCoach(text){
+  text = (text || "").trim(); if(!text || coachBusy) return;
   coachMsgs.push({role:"user", text}); coachBusy = true; drawCoach();
   try{
     const resp = await fetch("/api/coach-ask", {method:"POST", headers: hdr(), signal: AbortSignal.timeout(70000),
-      body: JSON.stringify({messages: coachMsgs.map(m => ({role: m.role, text: m.text})), date, voice: !!voice})});
+      body: JSON.stringify({messages: coachMsgs.map(m => ({role: m.role, text: m.text})), date})});
     const j = await resp.json().catch(() => ({}));
     if(!resp.ok) throw new Error(j.error || ("Error " + resp.status));
     coachMsgs.push({role:"ai", text: j.text || "No tengo respuesta, intenta de nuevo."});
   }catch(e){ coachMsgs.push({role:"ai", text:"⚠️ " + (e.name === "TimeoutError" ? "La IA tardó demasiado, intenta de nuevo." : (e.message || e))}); }
   coachBusy = false; drawCoach();
-  return coachMsgs[coachMsgs.length - 1].text;
 }
 function bindCoach(){
   drawCoach();
@@ -1609,107 +1579,6 @@ if("serviceWorker" in navigator){
   });
 }
 $("btnTrainer").onclick = () => trOpen();
-/* ---------- voz de ATLAS: escucha (dictado del navegador o /api/transcribe) y responde con la voz del teléfono ---------- */
-const V = {st: "idle", rec: null, mr: null, ctx: null};
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-function vSet(st, txt){ V.st = st; $("vov").className = "vov on " + st; $("vSt").textContent = txt; }
-function vChime(up){ // tono corto estilo interfaz
-  try{
-    const c = V.ctx || (V.ctx = new (window.AudioContext || window.webkitAudioContext)()); c.resume();
-    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
-    o.type = "sine"; o.frequency.setValueAtTime(up ? 660 : 990, t); o.frequency.exponentialRampToValueAtTime(up ? 990 : 660, t + .12);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .22);
-    o.connect(g).connect(c.destination); o.start(t); o.stop(t + .25);
-  }catch(e){}
-}
-const V_PREF = ["Jorge", "Diego", "Juan", "Carlos", "Andrés", "Pablo", "Raul", "Raúl", "Jorge", "Google español de Estados Unidos", "Google español", "Paulina", "Mónica", "Marisol"];
-function vVoices(){ return (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^es/i.test(v.lang)); }
-function vPick(){
-  const vs = vVoices(), saved = localStorage.getItem("nt_voice");
-  return vs.find(v => v.name === saved) || V_PREF.map(n => vs.find(v => v.name.includes(n))).find(Boolean) || vs[0] || null;
-}
-function vFillVoices(){
-  const sel = $("vVoice"), vs = vVoices(), cur = vPick();
-  sel.innerHTML = vs.length ? vs.map(v => `<option value="${esc(v.name)}"${cur && v.name === cur.name ? " selected" : ""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("") : "<option>Voz del sistema</option>";
-}
-function vSpeak(text){
-  return new Promise(ok => {
-    if(!window.speechSynthesis || !text){ ok(); return; }
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}•*#_]/gu, "").replace(/\s+/g, " "));
-    const v = vPick(); if(v){ u.voice = v; u.lang = v.lang; } else u.lang = "es-CL";
-    u.rate = 1.03; u.pitch = 0.85; // un poco más grave y calmado
-    u.onend = u.onerror = () => ok();
-    speechSynthesis.speak(u);
-  });
-}
-async function vAnswer(q){
-  q = (q || "").trim();
-  if(!q){ vSet("idle", "No te escuché · toca para hablar"); return; }
-  $("vQ").textContent = "“" + q + "”"; $("vA").textContent = "";
-  vSet("think", "Pensando…");
-  const a = await askCoach(q, true) || "";
-  if(!$("vov").classList.contains("on")) return;
-  $("vA").textContent = a.replace(/^⚠️\s*/, "");
-  vSet("speak", "ATLAS");
-  vChime(false);
-  await vSpeak(a.replace(/^⚠️\s*/, ""));
-  if(V.st === "speak") vSet("idle", "Toca para seguir hablando");
-}
-async function vRecord(){ // sin dictado nativo: grabar y transcribir en el servidor
-  if(V.mr){ V.mr.stop(); return; }
-  if(!navigator.mediaDevices || !window.MediaRecorder){ vSet("idle", "Tu navegador no permite usar el micrófono"); return; }
-  let stream;
-  try{ stream = await navigator.mediaDevices.getUserMedia({audio: true}); }catch(e){ vSet("idle", "Sin permiso de micrófono"); return; }
-  const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(t => MediaRecorder.isTypeSupported(t)) || "";
-  const mr = V.mr = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined), parts = [];
-  mr.ondataavailable = e => e.data.size && parts.push(e.data);
-  mr.onstop = async () => {
-    stream.getTracks().forEach(t => t.stop()); V.mr = null;
-    vSet("think", "Transcribiendo…");
-    try{
-      const blob = new Blob(parts, {type: mr.mimeType || "audio/webm"});
-      const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
-      const resp = await fetch("/api/transcribe", {method: "POST", headers: hdr(), body: JSON.stringify({audio: b64, mediaType: blob.type})});
-      const j = await resp.json().catch(() => ({}));
-      if(!resp.ok) throw new Error(j.error || "Error " + resp.status);
-      vAnswer(j.text);
-    }catch(e){ vSet("idle", "⚠️ " + (e.message || e)); }
-  };
-  mr.start(); vSet("listen", "Escuchando… toca para terminar");
-  setTimeout(() => { if(V.mr === mr && mr.state === "recording") mr.stop(); }, 15000);
-}
-function vListen(){
-  if(window.speechSynthesis){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(" ")); } // iOS: habilita la voz con este toque
-  if(V.st === "speak"){ vSet("idle", "Toca para hablar"); return; }
-  if(V.st === "think") return;
-  vChime(true);
-  if(!SR){ vRecord(); return; }
-  if(V.rec){ V.rec.stop(); return; }
-  const r = V.rec = new SR();
-  r.lang = "es-CL"; r.interimResults = true; r.maxAlternatives = 1;
-  let fin = "";
-  r.onresult = e => { let t = ""; for(const x of e.results){ t += x[0].transcript; if(x.isFinal) fin = t; } $("vQ").textContent = t; };
-  r.onerror = e => { V.rec = null; if(e.error === "not-allowed") vSet("idle", "Sin permiso de micrófono"); else if(e.error !== "no-speech" && e.error !== "aborted"){ V.st = "fallback"; vRecord(); } };
-  r.onend = () => { V.rec = null; if(V.st === "listen") vAnswer(fin || $("vQ").textContent); };
-  $("vQ").textContent = ""; $("vA").textContent = "";
-  vSet("listen", "Escuchando…");
-  try{ r.start(); }catch(e){ V.rec = null; vRecord(); }
-}
-function vOpen(){ vFillVoices(); $("vov").classList.add("on"); vSet("idle", "Toca para hablar"); document.body.style.overflow = "hidden"; }
-function vClose(){
-  if(V.rec) try{ V.rec.abort(); }catch(e){}
-  if(V.mr && V.mr.state === "recording") V.mr.stop();
-  if(window.speechSynthesis) speechSynthesis.cancel();
-  V.st = "idle"; $("vov").className = "vov"; document.body.style.overflow = "";
-}
-if(window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if($("vov").classList.contains("on")) vFillVoices(); };
-$("btnVoice").onclick = vOpen;
-$("vClose").onclick = vClose;
-$("vOrb").onclick = vListen;
-$("vVoice").onchange = e => localStorage.setItem("nt_voice", e.target.value);
-$("vTest").onclick = () => vSpeak("Buenos días, señor. Todos los sistemas en orden. Cuando quiera, empezamos.");
-if(location.hash === "#voz") vOpen();
 $("tbHome").onclick = () => window.scrollTo({top: 0, behavior: "smooth"});
 $("tbTrend").onclick = () => { const el = $("s-tend"); if(el) el.scrollIntoView({behavior: "smooth", block: "start"}); };
 $("tbGym").onclick = () => trOpen((data && data.plan && data.plan.gym && data.plan.gym.day) || "push");

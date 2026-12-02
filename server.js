@@ -398,8 +398,6 @@ Usa SOLO los datos de abajo; si falta un dato, dilo en vez de inventarlo. Cuando
 function todayCL() { return new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10); }
 function validDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d : todayCL(); }
 
-// ATLAS hablando: se lee en voz alta, así que nada de emojis, listas ni símbolos
-const VOICE_STYLE = "MODO VOZ: tu respuesta se leerá en voz alta. Eres ATLAS, el asistente personal de Nico: sereno, preciso, un poco formal y con humor seco (como un mayordomo de alta tecnología). Trátalo de \"señor\" de vez en cuando, sin exagerar. Máximo 3 frases cortas (unas 60 palabras). Prohibido usar emojis, viñetas, markdown, paréntesis o abreviaturas: escribe los números y unidades como se dicen (\"setenta y ocho por ciento\", \"ochenta kilos\"). Ve directo a la respuesta con el dato más útil.";
 function coachAsk(body, cb) {
   if (!garmin.enabled()) return cb({ status: 400, error: "Falta GARMIN_API_KEY en el servidor." });
   const msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-8);
@@ -408,9 +406,8 @@ function coachAsk(body, cb) {
   Promise.all([garmin.getDay(date), weather.summaryText()]).then(([g, wx]) => {
     const ex = coach.analyze(g, prof);
     const transcript = msgs.map(m => (m.role === "user" ? "Nico: " : "Coach: ") + String(m.text || "").slice(0, 600)).join("\n");
-    const voice = body.voice ? "\n\n" + VOICE_STYLE : "";
-    const prompt = COACH_PROMPT + voice + "\n\n" + coach.contextText(g, prof, ex) + (wx && date === todayCL() ? "\n- " + wx : "") + "\n\nConversación:\n" + transcript + "\nCoach:";
-    askAI({ prompt, maxTokens: body.voice ? 350 : 900, fast: true }, (err, ok) => err ? cb(err) : cb(null, { text: (ok.text || "").trim() }));
+    const prompt = COACH_PROMPT + "\n\n" + coach.contextText(g, prof, ex) + (wx && date === todayCL() ? "\n- " + wx : "") + "\n\nConversación:\n" + transcript + "\nCoach:";
+    askAI({ prompt, maxTokens: 900, fast: true }, (err, ok) => err ? cb(err) : cb(null, { text: (ok.text || "").trim() }));
   }).catch(e => cb({ status: 502, error: e.message || "No se pudo consultar Garmin." }));
 }
 
