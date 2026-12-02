@@ -323,6 +323,47 @@
     #root>.sec, #root>.state, #root>.err, #root>.foot{column-span:all;}
     .coachlog{max-height:420px;}
   }
+  /* ---------- entrenador ---------- */
+  .trc .tbtns{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+  .trc .tbtns button{background:rgba(6,9,16,.5); border:1px solid var(--border); color:var(--text); border-radius:16px; padding:12px 4px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit;}
+  .trc .tbtns button span{display:block; font-size:22px; margin-bottom:4px;}
+  .trc .tbtns button:hover{border-color:var(--accent2);}
+  .trov{position:fixed; inset:0; z-index:60; background:rgba(3,5,10,.72); backdrop-filter:blur(6px); display:none; align-items:flex-end; justify-content:center;}
+  .trov.on{display:flex;}
+  .trsh{width:100%; max-width:640px; max-height:94vh; overflow:auto; background:#0b0f1a; border:1px solid var(--border); border-radius:26px 26px 0 0; padding:16px 16px 28px; overscroll-behavior:contain;}
+  @media (min-width:700px){ .trov{align-items:center;} .trsh{border-radius:26px; max-height:90vh;} }
+  .trhead{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+  .trhead h3{flex:1; font-size:17px;}
+  .trtabs{display:flex; gap:6px; overflow-x:auto; margin-bottom:14px; scrollbar-width:none;}
+  .trtabs button{flex-shrink:0; background:rgba(255,255,255,.05); border:1px solid var(--border); color:var(--muted); border-radius:99px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;}
+  .trtabs button.on{background:rgba(45,212,191,.15); color:var(--accent); border-color:var(--accent2);}
+  .trin{width:100%; background:var(--input); border:1px solid var(--border); color:var(--text); border-radius:14px; padding:12px; font-size:14px; outline:none; font-family:inherit;}
+  .trin:focus{border-color:var(--accent2);}
+  .trwhy{font-size:12.5px; color:var(--muted); line-height:1.55; margin:12px 0 10px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid var(--border);}
+  .exr{border:1px solid var(--border); border-radius:16px; padding:10px; margin-top:10px; background:rgba(255,255,255,.03);}
+  .exr .top1{display:flex; gap:6px; align-items:center;}
+  .exr select{flex:1; min-width:0; background:var(--input); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:8px; font-size:13.5px; font-weight:700; font-family:inherit;}
+  .exr .mini{background:none; border:1px solid var(--border); color:var(--muted); border-radius:9px; width:30px; height:32px; cursor:pointer; font-size:14px; flex-shrink:0;}
+  .exr .nums{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px;}
+  .exr label{font-size:9.5px; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); font-weight:700;}
+  .exr input{width:100%; background:var(--input); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:7px; font-size:14px; font-weight:700; font-family:inherit; margin-top:3px;}
+  .exr .tip{font-size:11.5px; color:var(--muted); margin-top:6px;}
+  .ghost{width:100%; margin-top:10px; background:none; border:1px dashed var(--border); color:var(--muted); border-radius:14px; padding:10px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;}
+  .trres{display:flex; gap:12px; align-items:center; padding:10px; border:1px solid var(--border); border-radius:16px; margin-top:10px; cursor:pointer; background:rgba(255,255,255,.03);}
+  .trres:hover{border-color:var(--accent2);}
+  .trres svg{flex-shrink:0; background:rgba(6,9,16,.6); border-radius:10px;}
+  .trres b{font-size:14px;} .trres small{display:block; color:var(--muted); font-size:11.5px; margin-top:3px; line-height:1.4;}
+  .trstats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0;}
+  .trstats div{background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:14px; padding:9px 4px; text-align:center;}
+  .trstats b{font-size:16px; display:block;} .trstats small{font-size:9.5px; text-transform:uppercase; color:var(--muted); font-weight:700;}
+  .trmap{width:100%; height:auto; background:rgba(6,9,16,.6); border:1px solid var(--border); border-radius:16px; display:block;}
+  .trok{margin-top:12px; padding:12px; border-radius:14px; font-size:13px; line-height:1.55; background:rgba(74,222,128,.1); border:1px solid rgba(74,222,128,.3);}
+  .trerr{margin-top:12px; padding:12px; border-radius:14px; font-size:13px; line-height:1.55; background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.3);}
+  .row2{display:flex; gap:8px;} .row2 .btn{margin-top:12px;}
+  .btn.sec2{background:rgba(255,255,255,.07); color:var(--text); box-shadow:none; border:1px solid var(--border);}
+  .trcon{margin-top:18px; border-top:1px solid var(--border); padding-top:12px; font-size:12.5px; color:var(--muted); line-height:1.6;}
+  .trcon summary{cursor:pointer; font-weight:700; color:var(--text);}
+  .trcon code{background:rgba(255,255,255,.07); padding:2px 6px; border-radius:6px; font-size:12px; color:var(--accent);}
 </style>
 </head>
 <body>
@@ -331,6 +372,7 @@
   <div class="top">
     <a class="iconbtn" href="/?home=1" title="Volver a NuTracker" aria-label="Volver a NuTracker">‹</a>
     <h1 style="flex:1;margin-left:12px"><span class="em">⌚</span> <span class="gt">Panel Garmin</span><small id="who">Nico</small></h1>
+    <button class="iconbtn" id="btnTrainer" title="Entrenador" aria-label="Entrenador" style="margin-right:8px">🏋️</button>
     <button class="iconbtn" id="btnReload" title="Actualizar" aria-label="Actualizar">⟳</button>
   </div>
   <nav class="nav" id="nav"></nav>
@@ -340,6 +382,13 @@
   <div class="lbl" id="dateLbl" role="button" tabindex="0"></div>
   <button class="iconbtn" id="next" aria-label="Día siguiente">›</button>
 </div>
+
+<div class="trov" id="trov"><div class="trsh" role="dialog" aria-label="Entrenador">
+  <div class="trhead"><h3>🏋️ Entrenador</h3><button class="iconbtn" id="trClose" aria-label="Cerrar">✕</button></div>
+  <div class="trtabs" id="trTabs"></div>
+  <div id="trBody"></div>
+  <details class="trcon" id="trCon"><summary id="trConSum">⌚ Conexión con el reloj</summary><div id="trConBody"></div></details>
+</div></div>
 
 <div id="root"><div class="state"><div class="spinner"></div>Cargando datos de Garmin…</div></div>
 
@@ -887,14 +936,14 @@ function render(isQuiet){
       ${ring(s && s.score, 100, "var(--sleep)", s && s.score != null ? s.score : "—", s ? hm(s.seconds) : "", "Sueño")}
       ${ring(d.strain, 21, "var(--strain)", num(d.strain,1), "de 21", "Esfuerzo")}
     </div>${stripHtml(d)}<div class="verdict">${verdict(d)}</div></div>
-    ${alertsCard(d)}<div id="wxslot"></div>${planCard(d)}${foodCard(d)}${coachCard()}
+    ${alertsCard(d)}<div id="wxslot"></div>${planCard(d)}${trainerCard()}${foodCard(d)}${coachCard()}
     ${sec("s-cuerpo","❤️","Cuerpo")}${recoveryCard(d)}${sleepCard(d)}${hrvCard(d)}${bodyBatteryCard(d)}${hrCard(d)}${dayCard(d)}
     ${sec("s-habitos","🧠","Hábitos y logros")}${journalCard(d)}${insightsCard(d)}${achievementsCard(d)}${weeklyCard()}
     ${sec("s-tend","📈","Tendencias")}${trendCard(d)}
     ${sec("s-entreno","🏋️","Entrenamientos")}${actCard(d)}
     <div class="note foot" style="text-align:center">Datos de Garmin Connect · el esfuerzo y la recuperación son estimaciones propias</div>`;
   document.querySelectorAll(".act").forEach(a => a.onclick = e => { if(!e.target.closest(".mus")) a.classList.toggle("open"); });
-  bindCoach(); bindJournal(d); drawHeat(d); bindWeekly(); drawWeather(); bindSpy(); bindRpe();
+  bindCoach(); bindJournal(d); drawHeat(d); bindWeekly(); drawWeather(); bindSpy(); bindRpe(); bindTrainer();
   if(keep){
     const inp = $("coachIn");
     if(inp){ inp.value = keep.ask; if(keep.focus) inp.focus(); }
@@ -946,6 +995,355 @@ async function load(silent){
     if(my === seq) $("btnReload").classList.remove("spin");
   }
 }
+/* ================= Entrenador: rutina PPL → reloj, y senderos → reloj =================
+ * Vive en una hoja aparte (#trov) fuera de #root: los refrescos del panel no borran
+ * lo que se está editando. La rutina del día se guarda en localStorage. */
+const TR_DAYS = [["push","💪","Push"],["pull","🧗","Pull"],["legs","🦵","Pierna"],["trail","🥾","Senderismo"]];
+const tr = { tab: "push", plans: {}, catalog: null, ped: "", busy: false, sending: false, msg: null, write: null, trail: { q: "", res: null, det: null, busy: false } };
+try{
+  const sv = JSON.parse(localStorage.getItem("nt_trainer") || "null");
+  if(sv){ tr.catalog = sv.catalog || null; if(sv.date === todayS) tr.plans = sv.plans || {}; }
+}catch(e){}
+const trSave = () => { try{ localStorage.setItem("nt_trainer", JSON.stringify({date: todayS, plans: tr.plans, catalog: tr.catalog})); }catch(e){} };
+const trHav = (a, b) => { const R = 6371000, t = x => x*Math.PI/180, dl = t(b[0]-a[0]), dn = t(b[1]-a[1]);
+  const h = Math.sin(dl/2)**2 + Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+const trErr = e => e && e.name === "TimeoutError" ? "Tardó demasiado; inténtalo de nuevo." : (e && e.message) || String(e);
+
+function trainerCard(){
+  return `<div class="card trc"><h2>Entrenador <small style="text-transform:none;letter-spacing:0;font-weight:600">rutina o sendero → reloj</small></h2>
+    <div class="tbtns">${TR_DAYS.map(([k,ic,nm]) => `<button data-tr="${k}"><span>${ic}</span>${nm}</button>`).join("")}</div></div>`;
+}
+function bindTrainer(){ document.querySelectorAll("[data-tr]").forEach(b => b.onclick = () => trOpen(b.dataset.tr)); }
+
+function trOpen(tab){
+  tr.tab = tab || tr.tab; tr.msg = null;
+  $("trov").classList.add("on"); document.body.style.overflow = "hidden";
+  trRender(); trStatus();
+}
+function trHide(){ $("trov").classList.remove("on"); document.body.style.overflow = ""; }
+$("trClose").onclick = trHide;
+$("trov").addEventListener("click", e => { if(e.target === $("trov")) trHide(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && $("trov").classList.contains("on")) trHide(); });
+
+async function trFetch(url, opts, ms){
+  const r = await fetch(url, Object.assign({headers: hdr(), signal: AbortSignal.timeout(ms || 90000)}, opts || {}));
+  const j = await r.json().catch(() => ({}));
+  if(r.status === 401 && j.pin) throw new Error("Necesitas el PIN: ábrelo primero desde NuTracker.");
+  if(!r.ok) throw Object.assign(new Error(j.error || ("Error " + r.status)), {code: j.code});
+  return j;
+}
+const trMsgHtml = () => tr.msg ? `<div class="${tr.msg.ok ? "trok" : "trerr"}">${tr.msg.html}</div>` : "";
+
+function trRender(){
+  $("trTabs").innerHTML = TR_DAYS.map(([k,ic,nm]) => `<button data-k="${k}" class="${k === tr.tab ? "on" : ""}">${ic} ${nm}</button>`).join("");
+  $("trTabs").querySelectorAll("button").forEach(b => b.onclick = () => { if(tr.busy || tr.sending) return; tr.tab = b.dataset.k; tr.msg = null; trRender(); });
+  if(tr.tab === "trail"){ $("trBody").innerHTML = trTrailHtml(); trBindTrail(); }
+  else{ $("trBody").innerHTML = trGymHtml(); trBindGym(); }
+}
+
+/* ---------- gimnasio ---------- */
+const trSummary = p => {
+  const mins = Math.round(p.ejercicios.reduce((s,e) => s + e.series*(40 + e.descanso), 0) / 60);
+  return `${p.ejercicios.length} ejercicios · ${p.ejercicios.reduce((s,e) => s + e.series, 0)} series · ~${mins} min`;
+};
+function trGymHtml(){
+  const p = tr.plans[tr.tab], nm = TR_DAYS.find(x => x[0] === tr.tab)[2];
+  let h = `<input class="trin" id="trPed" placeholder="¿Algo para hoy? (ej: tengo 45 min, me molesta el hombro)" value="${esc(tr.ped)}">
+    <button class="btn" id="trGen" ${tr.busy ? "disabled" : ""}>${tr.busy ? "Armando tu " + nm + "…" : p ? "↻ Volver a armar" : "✨ Armar rutina de " + nm}</button>`;
+  if(p){
+    if(p.nota || p.why) h += `<div class="trwhy">${p.ai ? "🤖 " : ""}${esc(p.nota || "")}${p.why ? (p.nota ? "<br>" : "") + "<i>" + esc(p.why) + "</i>" : ""}</div>`;
+    h += `<input class="trin" id="trTit" style="margin-top:10px;font-weight:700" value="${esc(p.titulo)}" aria-label="Nombre de la rutina">`;
+    h += p.ejercicios.map(trExRow).join("");
+    h += `<button class="ghost" id="trAdd">+ Añadir ejercicio</button><div class="note" id="trSum">${trSummary(p)}</div>`;
+    h += `<button class="btn" id="trSend" ${tr.sending ? "disabled" : ""}>${tr.sending ? "Enviando al reloj…" : p.sent ? "⌚ Enviar de nuevo" : "⌚ Enviar al reloj (hoy)"}</button>`;
+  }
+  return h + trMsgHtml();
+}
+function trExRow(e, i){
+  const cat = tr.catalog || [];
+  const opts = [["push","Push"],["pull","Pull"],["legs","Pierna"]].map(([g,gn]) =>
+    `<optgroup label="${gn}">${cat.filter(c => c.group === g).map(c => `<option value="${c.id}"${c.id === e.id ? " selected" : ""}>${esc(c.label)}</option>`).join("")}</optgroup>`).join("");
+  const f = (k, l, step) => `<div><label>${l}<input type="number" inputmode="decimal" min="0" step="${step || 1}" data-i="${i}" data-f="${k}" value="${e[k]}"></label></div>`;
+  return `<div class="exr"><div class="top1"><select data-i="${i}" data-f="id" aria-label="Ejercicio">${opts}</select>
+    <button class="mini" data-mv="${i}" data-d="-1" aria-label="Subir">↑</button><button class="mini" data-mv="${i}" data-d="1" aria-label="Bajar">↓</button><button class="mini" data-rm="${i}" aria-label="Quitar">✕</button></div>
+    <div class="nums">${f("series","Series")}${f("reps","Reps")}${f("kg","Kg",0.5)}${f("descanso","Desc. s",15)}</div>
+    ${e.nota ? `<div class="tip">💡 ${esc(e.nota)}</div>` : ""}</div>`;
+}
+function trBindGym(){
+  const p = tr.plans[tr.tab];
+  $("trPed").oninput = e => tr.ped = e.target.value;
+  $("trGen").onclick = trGenerate;
+  if(!p) return;
+  $("trTit").oninput = e => { p.titulo = e.target.value; trSave(); };
+  $("trBody").querySelectorAll("[data-f]").forEach(el => {
+    const e = p.ejercicios[+el.dataset.i], f = el.dataset.f;
+    if(f === "id") el.onchange = () => { e.id = el.value; e.nota = ""; trSave(); trRender(); };
+    else el.oninput = () => { e[f] = Math.max(0, Number(el.value) || 0); trSave(); $("trSum").textContent = trSummary(p); };
+  });
+  $("trBody").querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.mv, j = i + (+b.dataset.d), L = p.ejercicios;
+    if(j < 0 || j >= L.length) return;
+    [L[i], L[j]] = [L[j], L[i]]; trSave(); trRender();
+  });
+  $("trBody").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { p.ejercicios.splice(+b.dataset.rm, 1); trSave(); trRender(); });
+  $("trAdd").onclick = () => {
+    const used = new Set(p.ejercicios.map(e => e.id));
+    const c = (tr.catalog || []).find(c => c.group === tr.tab && !used.has(c.id)) || (tr.catalog || [])[0];
+    if(!c) return;
+    p.ejercicios.push({id: c.id, series: 3, reps: 10, kg: 0, descanso: 90, nota: ""}); trSave(); trRender();
+  };
+  $("trSend").onclick = trSend;
+}
+async function trGenerate(){
+  tr.busy = true; tr.msg = null; trRender();
+  const tab = tr.tab;
+  try{
+    const j = await trFetch("/api/workout/plan", {method:"POST", body: JSON.stringify({day: tab, pedido: tr.ped, date: todayS})}, 90000);
+    tr.catalog = j.catalog;
+    if(j.hasGarminWrite != null){ tr.write = j.hasGarminWrite; trConRender(); }
+    tr.plans[tab] = Object.assign(j.plan, {ai: j.ai, why: j.why});
+    trSave();
+  }catch(e){ tr.msg = {ok: false, html: "⚠️ " + esc(trErr(e))}; }
+  tr.busy = false;
+  if(tr.tab === tab) trRender();
+}
+const trNeedsCon = e => {
+  if(e.code !== "NOTOKEN" && e.code !== "BADTOKEN") return "";
+  $("trCon").open = true; tr.write = false; trConRender();
+  return "<br>Conéctalo en «Conexión con el reloj», abajo.";
+};
+async function trSend(){
+  const p = tr.plans[tr.tab];
+  if(!p.ejercicios.length) return;
+  tr.sending = true; tr.msg = null; trRender();
+  try{
+    const j = await trFetch("/api/workout/send", {method:"POST", body: JSON.stringify({day: tr.tab, titulo: p.titulo, ejercicios: p.ejercicios, date: todayS})}, 60000);
+    p.sent = j.workoutId; trSave();
+    tr.msg = {ok: true, html: `✅ <b>${esc(j.name)}</b> quedó en tu Garmin Connect` + (j.scheduled
+      ? " y agendada para hoy: se sincroniza sola al reloj (abre Garmin Connect en el celular si quieres forzarlo). En el reloj: <b>Fuerza → Entrenamientos</b> o el calendario de hoy."
+      : ". No se pudo agendar: ábrela en Garmin Connect y toca «Enviar al dispositivo».") +
+      (j.plain ? "<br><small>Algunos ejercicios quedaron solo con su categoría (Garmin no reconoció la variante).</small>" : "")};
+  }catch(e){ tr.msg = {ok: false, html: "⚠️ " + esc(trErr(e)) + trNeedsCon(e)}; }
+  tr.sending = false; trRender();
+}
+
+/* ---------- senderismo ---------- */
+function trSvg(pts, w, h, big){
+  if(!pts || pts.length < 2) return "";
+  const lat0 = pts.reduce((s,p) => s + p[0], 0) / pts.length, k = Math.cos(lat0 * Math.PI / 180);
+  const xs = pts.map(p => p[1] * k), ys = pts.map(p => -p[0]);
+  const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+  const pad = big ? 22 : 8, sc = Math.min((w - 2*pad) / ((maxx - minx) || 1e-9), (h - 2*pad) / ((maxy - miny) || 1e-9));
+  const ox = (w - (maxx - minx) * sc) / 2, oy = (h - (maxy - miny) * sc) / 2;
+  const P = i => (ox + (xs[i] - minx) * sc).toFixed(1) + "," + (oy + (ys[i] - miny) * sc).toFixed(1);
+  const d = pts.map((_, i) => (i ? "L" : "M") + P(i)).join("");
+  const [ax, ay] = P(0).split(","), [bx, by] = P(pts.length - 1).split(","), r = big ? 7 : 3.5;
+  // barra de escala (metros por píxel → 500 m / 1 km / 2 km)
+  let scale = "";
+  if(big){
+    const mpp = 111320 / sc, m = [200, 500, 1000, 2000, 5000].find(v => v / mpp > 60) || 5000, px = m / mpp;
+    scale = `<line x1="14" y1="${h - 14}" x2="${(14 + px).toFixed(1)}" y2="${h - 14}" stroke="var(--muted)" stroke-width="2"/><text x="14" y="${h - 20}" fill="var(--muted)" font-size="11">${m >= 1000 ? m/1000 + " km" : m + " m"}</text>`;
+  }
+  return `<svg ${big ? 'class="trmap"' : `width="${w}" height="${h}"`} viewBox="0 0 ${w} ${h}" role="img" aria-label="Mapa del recorrido">
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="${big ? 3.2 : 2}" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${bx}" cy="${by}" r="${r}" fill="var(--red)" stroke="#0b0f1a" stroke-width="2"/><circle cx="${ax}" cy="${ay}" r="${r}" fill="var(--green)" stroke="#0b0f1a" stroke-width="2"/>${scale}</svg>`;
+}
+/* mapa topográfico real (teselas de OpenTopoMap, gratis) con la ruta encima, en Web Mercator */
+function trTopo(pts){
+  const W = 600, H = 380, T = 256;
+  const mx = (lon, z) => (lon + 180) / 360 * T * 2**z;
+  const my = (lat, z) => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * T * 2**z; };
+  const lats = pts.map(p => p[0]), lons = pts.map(p => p[1]);
+  const [s0, n0, w0, e0] = [Math.min(...lats), Math.max(...lats), Math.min(...lons), Math.max(...lons)];
+  let z = 17;
+  while(z > 3 && (mx(e0, z) - mx(w0, z) > W - 60 || my(s0, z) - my(n0, z) > H - 60)) z--;
+  const cx = (mx(w0, z) + mx(e0, z)) / 2, cy = (my(n0, z) + my(s0, z)) / 2, x0 = cx - W / 2, y0 = cy - H / 2;
+  let tiles = "";
+  const sub = ["a", "b", "c"];
+  for(let tx = Math.floor(x0 / T); tx <= Math.floor((x0 + W) / T); tx++)
+    for(let ty = Math.floor(y0 / T); ty <= Math.floor((y0 + H) / T); ty++)
+      tiles += `<image href="https://${sub[(tx + ty) % 3]}.tile.opentopomap.org/${z}/${tx}/${ty}.png" x="${(tx * T - x0).toFixed(1)}" y="${(ty * T - y0).toFixed(1)}" width="${T}" height="${T}"/>`;
+  const P = p => (mx(p[1], z) - x0).toFixed(1) + "," + (my(p[0], z) - y0).toFixed(1);
+  const d = pts.map((p, i) => (i ? "L" : "M") + P(p)).join("");
+  const [ax, ay] = P(pts[0]).split(","), [bx, by] = P(pts[pts.length - 1]).split(",");
+  return `<svg class="trmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa topográfico del recorrido" style="background:#e8e4d8">${tiles}
+    <path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>
+    <path d="${d}" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${bx}" cy="${by}" r="7" fill="#dc2626" stroke="#fff" stroke-width="2.5"/><circle cx="${ax}" cy="${ay}" r="7" fill="#16a34a" stroke="#fff" stroke-width="2.5"/>
+    <rect x="${W - 196}" y="${H - 16}" width="196" height="16" fill="rgba(255,255,255,.75)"/><text x="${W - 4}" y="${H - 4}" font-size="10" fill="#333" text-anchor="end">© OpenStreetMap · OpenTopoMap (CC-BY-SA)</text></svg>`;
+}
+/* dificultad estimada: km-esfuerzo (km + cada 100 m de subida cuenta como 1 km) del recorrido completo */
+function trDiff(d){
+  // ida y vuelta: a la vuelta se sube lo que se bajó a la ida
+  const back = d.kind === "cumbre" ? 2 : 1, up = (d.up || 0) + (back === 2 ? d.down || 0 : 0), km = d.dist / 1000 * back, ke = km + up / 100;
+  let lv = ke < 10 ? 0 : ke < 20 ? 1 : ke < 30 ? 2 : 3;
+  if(/alpine/.test(d.sac || "")) lv = 3;
+  else if(d.sac === "demanding_mountain_hiking") lv = Math.max(lv, 2);
+  const L = [["Fácil", "var(--green)"], ["Moderada", "var(--yellow)"], ["Difícil", "var(--orange)"], ["Muy difícil", "var(--red)"]][lv];
+  const txt = (back === 2 ? `Ida y vuelta: ~${km.toFixed(1)} km, +${Math.round(up)} m, ` : "") + `~${(km / 4.5 + up / 600).toFixed(1)} h en total`;
+  return `<div class="trwhy" style="margin-top:0"><b style="color:${L[1]}">● Dificultad ${L[0]}</b> · ${txt}. <span style="opacity:.8">Estimación por distancia y desnivel; revisa el estado del sendero y el clima antes de ir.</span></div>`;
+}
+function trLinks(d){
+  const q = encodeURIComponent(d.name.replace(/ · acceso d+$/, ""));
+  const osm = /^rd+$/.test(d.id || "") ? "https://www.openstreetmap.org/relation/" + d.id.slice(1) : `https://www.openstreetmap.org/?mlat=${d.start[0]}&mlon=${d.start[1]}#map=14/${d.start[0]}/${d.start[1]}`;
+  const a = (u, t) => `<a class="qchip" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;margin:6px 6px 0 0">${t}</a>`;
+  return `<div style="margin-top:10px"><div class="note" style="margin:0">Revísalo con fotos y comentarios de otros:</div>${a("https://www.google.com/search?q=" + q + "+wikiloc", "Wikiloc ↗")}${a("https://www.alltrails.com/search?q=" + q, "AllTrails ↗")}${a(osm, "OpenStreetMap ↗")}${a(`https://www.google.com/maps/dir/?api=1&destination=${d.start[0]},${d.start[1]}`, "Cómo llegar al inicio ↗")}</div>`;
+}
+function trProfile(pts){
+  const W = 600, H = 130, L = 34, B = 18, ds = [0];
+  for(let i = 1; i < pts.length; i++) ds.push(ds[i-1] + trHav(pts[i-1], pts[i]));
+  const el = pts.map(p => p[2]), lo = Math.min(...el), hi = Math.max(...el), tot = ds[ds.length - 1] || 1, span = (hi - lo) || 1;
+  const X = v => (L + v / tot * (W - L - 6)).toFixed(1), Y = v => (8 + (1 - (v - lo) / span) * (H - B - 8)).toFixed(1);
+  const line = pts.map((p, i) => (i ? "L" : "M") + X(ds[i]) + "," + Y(p[2])).join("");
+  return `<svg class="trmap" style="margin-top:8px" viewBox="0 0 ${W} ${H}" role="img" aria-label="Altimetría">
+    <path d="${line}L${X(tot)},${H - B}L${X(0)},${H - B}Z" fill="rgba(94,234,212,.14)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <text x="4" y="14" fill="var(--muted)" font-size="11">${hi} m</text><text x="4" y="${H - B}" fill="var(--muted)" font-size="11">${lo} m</text>
+    <text x="${W - 6}" y="${H - 4}" fill="var(--muted)" font-size="11" text-anchor="end">${(tot / 1000).toFixed(1)} km</text></svg>`;
+}
+function trDetHtml(d){
+  const st = (v, l) => `<div><b>${v}</b><small>${l}</small></div>`;
+  return `<button class="qchip" id="trBack" style="margin-top:12px">‹ ${d.local ? "Volver" : "Resultados"}</button>
+    <h3 style="margin:12px 0 2px;font-size:16px">${esc(d.name)}</h3>${d.info ? `<div class="note" style="margin-top:2px">${esc(d.info)}</div>` : ""}
+    <div class="trstats">${st((d.dist / 1000).toFixed(1), "km")}${st(d.up != null ? "+" + d.up : "—", "m subida")}${st(d.max != null ? d.max : "—", "m máx")}${st(d.hours != null ? d.hours + " h" : "—", d.kind === "cumbre" ? "solo ida" : "aprox.")}</div>
+    ${trDiff(d)}${trTopo(d.pts)}${d.pts.every(p => p[2] != null) ? trProfile(d.pts) : ""}
+    <div class="row2"><button class="btn" id="trSendC" ${tr.sending ? "disabled" : ""}>${tr.sending ? "Enviando…" : "⌚ Enviar al reloj"}</button><button class="btn sec2" id="trDl" style="width:auto;padding:13px 16px">⬇ GPX</button></div>
+    ${trLinks(d)}<div class="note">🟢 inicio · 🔴 fin${d.local ? "" : " · rutas © colaboradores de OpenStreetMap"}</div>`;
+}
+function trTrailHtml(){
+  const t = tr.trail;
+  let h = `<div class="row2"><input class="trin" id="trQ" placeholder="Sendero o cerro (ej: Cerro La Campana)" value="${esc(t.q)}" enterkeyhint="search">
+    <button class="btn" id="trGo" style="width:auto;margin-top:0;padding:0 18px" ${t.busy ? "disabled" : ""}>Buscar</button></div>
+    <div class="note">Gratis: busca en OpenStreetMap desde el servidor, sin depender de tu PC. Si OSM está saturado puede tardar hasta un minuto.</div>`;
+  if(t.busy) h += `<div class="state" style="padding:26px 10px"><div class="spinner"></div>${esc(t.busy)}</div>`;
+  else if(t.det) h += trDetHtml(t.det);
+  else if(t.res){
+    const r = t.res;
+    if(r.place) h += `<div class="note" style="margin-top:12px">📍 <b style="color:var(--text)">${esc(r.place.name)}</b>${r.place.region ? " · " + esc(r.place.region) : ""}</div>`;
+    if(r.places && r.places.length > 1) h += `<div class="note">¿Otro lugar con ese nombre? ${r.places.map((p, i) => p.lat === (r.place && r.place.lat) && p.lon === r.place.lon ? "" :
+      `<button class="qchip" data-pl="${i}" style="margin:4px 4px 0 0">${esc(p.name)} <span style="color:var(--muted)">${esc(p.region)}</span></button>`).join("")}</div>`;
+    h += r.results.map((x, i) => `<div class="trres" data-ri="${i}" role="button" tabindex="0">${trSvg(x.preview, 74, 74)}<div><b>${esc(x.name)}</b>
+      <small>${(x.dist / 1000).toFixed(1)} km · ${x.kind === "cumbre" ? "ruta hasta la cumbre" : "ruta de senderismo"}${x.loop ? " · circular" : ""}${x.info ? "<br>" + esc(x.info) : ""}</small></div></div>`).join("");
+    if(r.msg) h += `<div class="trerr">${esc(r.msg)}</div>`;
+  }
+  if(!t.busy && !t.det) h += `<label class="ghost" style="display:block;text-align:center">📂 Subir un GPX (Wikiloc, AllTrails…)<input type="file" id="trGpx" accept=".gpx,application/gpx+xml" hidden></label>`;
+  return h + trMsgHtml();
+}
+function trBindTrail(){
+  const t = tr.trail;
+  $("trQ").oninput = e => t.q = e.target.value;
+  $("trQ").onkeydown = e => { if(e.key === "Enter") trSearch(); };
+  $("trGo").onclick = () => trSearch();
+  $("trBody").querySelectorAll("[data-pl]").forEach(b => b.onclick = () => trSearch(t.res.places[+b.dataset.pl]));
+  $("trBody").querySelectorAll("[data-ri]").forEach(b => {
+    b.onclick = () => trDetail(t.res.results[+b.dataset.ri]);
+    b.onkeydown = e => { if(e.key === "Enter") b.click(); };
+  });
+  if($("trBack")) $("trBack").onclick = () => { t.det = null; tr.msg = null; trRender(); };
+  if($("trSendC")) $("trSendC").onclick = trSendCourse;
+  if($("trDl")) $("trDl").onclick = () => trGpxDownload(t.det);
+  if($("trGpx")) $("trGpx").onchange = e => trGpxUpload(e.target.files[0]);
+}
+async function trSearch(place){
+  const t = tr.trail;
+  if(!place && (t.q || "").trim().length < 3) return $("trQ").focus();
+  const prevPlaces = place && t.res ? t.res.places : null;
+  t.busy = "Buscando en OpenStreetMap…"; t.det = null; tr.msg = null; trRender();
+  try{
+    const qs = "q=" + encodeURIComponent(place ? place.name : t.q.trim()) + (place ? "&lat=" + place.lat + "&lon=" + place.lon : "");
+    const j = await trFetch("/api/trails?" + qs, null, 200000);
+    if(place){ j.places = prevPlaces || []; j.place = place; }
+    t.res = j;
+  }catch(e){ tr.msg = {ok: false, html: "⚠️ " + esc(trErr(e))}; }
+  t.busy = false; trRender();
+}
+async function trDetail(x){
+  const t = tr.trail;
+  t.busy = "Calculando la altimetría…"; tr.msg = null; trRender();
+  try{ t.det = await trFetch("/api/trail?id=" + encodeURIComponent(x.id), null, 200000); }
+  catch(e){ tr.msg = {ok: false, html: "⚠️ " + esc(trErr(e))}; }
+  t.busy = false; trRender();
+}
+async function trSendCourse(){
+  const d = tr.trail.det;
+  tr.sending = true; tr.msg = null; trRender();
+  try{
+    const j = await trFetch("/api/trail/send", {method:"POST", body: JSON.stringify(d.local ? {name: d.name, pts: d.pts} : {id: d.id})}, 200000);
+    tr.msg = {ok: true, html: `✅ Recorrido <b>${esc(j.name)}</b> creado en Garmin Connect. Para llevarlo al reloj: app Garmin Connect → Entrenamiento y planificación → Recorridos → <b>${esc(j.name)}</b> → «Enviar al dispositivo». En el reloj: <b>Senderismo → Navegación → Recorridos</b>.`};
+  }catch(e){ tr.msg = {ok: false, html: "⚠️ " + esc(trErr(e)) + trNeedsCon(e) + "<br>Mientras tanto puedes descargar el GPX e importarlo en Garmin Connect (web → Recorridos → Importar)."}; }
+  tr.sending = false; trRender();
+}
+function trGpxDownload(d){
+  const x = s => String(s).replace(/[<&>"]/g, c => ({"<":"&lt;","&":"&amp;",">":"&gt;",'"':"&quot;"}[c]));
+  const g = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="NuTracker" xmlns="http://www.topografix.com/GPX/1/1">' +
+    `<metadata><name>${x(d.name)}</name></metadata><trk><name>${x(d.name)}</name><trkseg>` +
+    d.pts.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}">${p[2] != null ? "<ele>" + p[2] + "</ele>" : ""}</trkpt>`).join("") + "</trkseg></trk></gpx>";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([g], {type: "application/gpx+xml"}));
+  a.download = (d.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") || "sendero") + ".gpx";
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function trLocal(name, pts){
+  if(pts.length > 1500){ const st = pts.length / 1500; pts = Array.from({length: 1500}, (_, i) => pts[Math.floor(i * st)]).concat([pts[pts.length - 1]]); }
+  const hasE = pts.every(p => p[2] != null);
+  let dist = 0, up = 0, ref = hasE ? pts[0][2] : 0;
+  pts.forEach((p, i) => {
+    if(i) dist += trHav(pts[i-1], p);
+    if(hasE){ if(p[2] - ref >= 3){ up += p[2] - ref; ref = p[2]; } else if(ref - p[2] >= 3) ref = p[2]; }
+  });
+  return { local: true, name: name.slice(0, 60), kind: "gpx", dist: Math.round(dist), up: hasE ? Math.round(up) : null,
+    max: hasE ? Math.max(...pts.map(p => p[2])) : null, hours: Math.round((dist / 4500 + (hasE ? up : 0) / 600) * 10) / 10,
+    pts, start: [pts[0][0], pts[0][1]], info: "GPX subido desde tu teléfono o PC" };
+}
+function trGpxUpload(f){
+  if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const doc = new DOMParser().parseFromString(rd.result, "application/xml");
+      let ns = Array.from(doc.getElementsByTagName("trkpt"));
+      if(!ns.length) ns = Array.from(doc.getElementsByTagName("rtept"));
+      const pts = ns.map(n => { const e = n.getElementsByTagName("ele")[0]; return [+n.getAttribute("lat"), +n.getAttribute("lon"), e ? Math.round(+e.textContent) : null]; })
+        .filter(p => !isNaN(p[0]) && !isNaN(p[1]));
+      if(pts.length < 2) throw new Error("Ese GPX no trae una ruta (sin puntos trkpt).");
+      const nm = doc.getElementsByTagName("name")[0];
+      tr.trail.det = trLocal((nm && nm.textContent.trim()) || f.name.replace(/\.gpx$/i, ""), pts);
+      tr.msg = null;
+    }catch(e){ tr.msg = {ok: false, html: "⚠️ " + esc(e.message)}; }
+    trRender();
+  };
+  rd.readAsText(f);
+}
+
+/* ---------- conexión con el reloj (token de un solo uso) ---------- */
+async function trStatus(){
+  if(tr.write == null){ try{ tr.write = (await trFetch("/api/garmin-write", null, 30000)).enabled; }catch(e){} }
+  trConRender();
+}
+function trConRender(){
+  $("trConSum").textContent = tr.write ? "⌚ Reloj conectado ✓" : "⌚ Conectar el reloj (una sola vez)";
+  $("trConBody").innerHTML = `<p style="margin-top:8px">${tr.write
+      ? "Tu cuenta de Garmin está conectada: las rutinas y recorridos se envían desde el servidor, sin tu PC."
+      : "Para enviar al reloj hace falta un permiso de tu cuenta Garmin que dura ~1 año."}</p>
+    <p style="margin-top:8px">Cómo obtenerlo (una vez, en tu PC): corre <code>python tools/garmin_token.py</code>. Te pide correo, contraseña y el código de verificación de Garmin; no se guardan ni se mandan a NuTracker. Copia el texto que muestra al final y pégalo aquí:</p>
+    <textarea class="trin" id="trTok" rows="3" placeholder='{"oauth_token": "…", "oauth_token_secret": "…"}' style="margin-top:8px;font-size:12px;resize:vertical"></textarea>
+    <div class="row2"><button class="btn" id="trTokSave">Guardar</button>${tr.write ? '<button class="btn sec2" id="trTokDel" style="width:auto;padding:13px 16px">Desconectar</button>' : ""}</div><div id="trTokMsg"></div>`;
+  $("trTokSave").onclick = () => trTokSet($("trTok").value.trim());
+  if($("trTokDel")) $("trTokDel").onclick = () => { if(confirm("¿Desconectar Garmin? No se podrá enviar al reloj hasta pegar otro token.")) trTokSet(""); };
+}
+async function trTokSet(v){
+  const say = (ok, t) => { if($("trTokMsg")) $("trTokMsg").innerHTML = `<div class="${ok ? "trok" : "trerr"}">${t}</div>`; };
+  if(v){
+    try{ let j = JSON.parse(v.startsWith("{") ? v : atob(v)); if(j.oauth1) j = j.oauth1; if(!j.oauth_token || !j.oauth_token_secret) throw 0; }
+    catch(e){ return say(false, "Ese texto no parece el token: debe traer oauth_token y oauth_token_secret."); }
+  }
+  try{
+    await trFetch("/api/sync", {method: "POST", body: JSON.stringify({ops: [{t: "gtoken", token: v}]})}, 30000);
+    tr.write = null; await trStatus();
+    say(true, v ? "Guardado ✓ Ya puedes enviar rutinas y senderos al reloj." : "Desconectado.");
+  }catch(e){ say(false, "⚠️ " + esc(trErr(e))); }
+}
+
 buildNav();
 $("prev").onclick = () => { date = shift(date, -1); load(); };
 $("next").onclick = () => { if(date < todayS){ date = shift(date, 1); load(); } };
@@ -963,6 +1361,8 @@ if("serviceWorker" in navigator){
     if(e.data && e.data.type === "nt-update" && !coachMsgs.length && !coachBusy && !typing) location.reload();
   });
 }
+$("btnTrainer").onclick = () => trOpen();
+if(/^#(entrenador|sendero)$/.test(location.hash)) trOpen(location.hash === "#sendero" ? "trail" : "push");
 load();
 loadWeather();
 })();

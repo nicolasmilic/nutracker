@@ -24,6 +24,9 @@ const zlib = require("zlib");
 const garmin = require("./garmin");
 const coach = require("./coach");
 const weather = require("./weather");
+const garminwrite = require("./garminwrite");
+const trainer = require("./trainer");
+const trails = require("./trails");
 
 const PORT = process.env.PORT || 3210;
 const ROOT = __dirname;
@@ -120,6 +123,10 @@ function applyOp(op) {
     Object.keys(r).slice(0, -200).forEach(k => delete r[k]);
   } else if (op.t === "rename" && prof && typeof op.name === "string" && op.name.trim()) {
     prof.name = op.name.trim().slice(0, 20);
+  } else if (op.t === "gtoken" && typeof op.token === "string") {
+    // token OAuth1 de Garmin para enviar rutinas/recorridos: queda solo en el servidor
+    const tk = op.token.trim();
+    if (!tk) delete state.gtoken; else if (garminwrite.parseToken(tk)) state.gtoken = tk;
   } else if (op.t === "key" && typeof op.key === "string" && op.key.trim()) {
     state.key = op.key.trim();
   } else if (op.t === "check" && op.date && op.key && state.coach[op.date]) {
@@ -169,6 +176,7 @@ function publicState() {
     coach: state.coach,
     hasKey: !!aiKey(),
     hasGarmin: garmin.enabled(),
+    hasGarminWrite: garminwrite.enabled(),
     rev: rev()
   };
 }
@@ -473,6 +481,58 @@ function chat(body, cb) {
   send("");
 }
 
+/* ---------- entrenador: rutina PPL del día y envío al reloj ---------- */
+garminwrite.setTokenSource(() => process.env.GARMIN_OAUTH1 || state.gtoken || "");
+
+function workoutPlan(body, cb) {
+  const day = trainer.DAYS.includes(body.day) ? body.day : null;
+  if (!day) return cb({ status: 400, error: "Elige Push, Pull o Pierna." });
+  const prof = state.profiles.p1, date = validDate(body.date);
+  const pedido = typeof body.pedido === "string" ? body.pedido.trim().slice(0, 300) : "";
+  const done = (planObj, ai, why) => cb(null, { plan: planObj, ai, why: why || null, catalog: trainer.publicCatalog(), hasGarminWrite: garminwrite.enabled() });
+  const getCtx = garmin.enabled()
+    ? garmin.getDay(date).then(g => { const ex = coach.analyze(g, prof); return { text: coach.contextText(g, prof, ex), rec: ex.plan && ex.plan.recovery }; }).catch(() => null)
+    : Promise.resolve(null);
+  getCtx.then(ctx => {
+    // sin IA: plantilla con 1 serie menos si la recuperación está baja
+    const fallback = why => done(trainer.fromTemplate(day, prof, ctx && ctx.rec != null && ctx.rec < 50 ? 0.75 : 1), false, why);
+    if (!aiKey()) return fallback("Sin key de IA: es tu rutina base con los últimos kilos.");
+    askAI({ prompt: trainer.prompt(day, prof, ctx && ctx.text, pedido), maxTokens: 1500, fast: true }, (err, ok) => {
+      const p = !err && trainer.parseAI(ok.text);
+      if (!p) return fallback(err ? "La IA no respondió (" + err.error + "): es tu rutina base." : "La IA respondió algo raro: es tu rutina base.");
+      if (!p.titulo) p.titulo = trainer.TEMPLATES[day].name;
+      done(p, true);
+    });
+  });
+}
+
+function workoutSend(body, cb) {
+  const day = trainer.DAYS.includes(body.day) ? body.day : "push";
+  const list = trainer.clean(body.ejercicios);
+  if (!list.length) return cb({ status: 400, error: "La rutina no tiene ejercicios." });
+  const date = validDate(body.date);
+  const name = (String(body.titulo || "").trim() || trainer.TEMPLATES[day].name).slice(0, 40) + " · " + date.slice(8, 10) + "/" + date.slice(5, 7);
+  garminwrite.sendWorkout(name, trainer.toGarmin(list), date).then(r => {
+    const prof = state.profiles.p1, w = (prof.workouts = prof.workouts || []);
+    w.push({ date, day, titulo: name, items: list, garminId: r.workoutId });
+    prof.workouts = w.slice(-40);
+    persist();
+    cb(null, Object.assign({ ok: true, name }, r));
+  }).catch(e => cb({ status: e.code === "NOTOKEN" ? 400 : 502, error: e.message, code: e.code || null }));
+}
+
+function trailSend(body, cb) {
+  const job = body.id ? trails.detail(String(body.id)) : Promise.resolve(null);
+  job.then(d => {
+    let pts = d ? d.pts : trails.cleanPts(body.pts);
+    if (pts.length < 2) return cb({ status: 400, error: "La ruta no tiene puntos." });
+    pts = trails.thin(pts, 1500);
+    const ele = pts.every(p => p[2] != null) ? trails.climb(pts.map(p => p[2])) : {};
+    const name = String((d && d.name) || body.name || "Sendero").slice(0, 60);
+    return garminwrite.sendCourse(name, pts, ele).then(r => cb(null, Object.assign({ ok: true, name }, r)));
+  }).catch(e => cb({ status: e.status || (e.code === "NOTOKEN" ? 400 : 502), error: e.message, code: e.code || null }));
+}
+
 /* ================= HTTP ================= */
 const MIME = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -609,6 +669,20 @@ const server = http.createServer((req, res) => {
         });
       });
     }
+    const reply = (err, ok) => err ? sendJSON(res, err.status || 500, { error: err.error, code: err.code || null }) : sendJSON(res, 200, ok);
+    if (p === "/api/workout/plan" && req.method === "POST") return readBody(req, res, 32 * 1024, b => workoutPlan(b, reply));
+    if (p === "/api/workout/send" && req.method === "POST") return readBody(req, res, 64 * 1024, b => workoutSend(b, reply));
+    if (p === "/api/garmin-write" && req.method === "GET") return reply(null, { enabled: garminwrite.enabled() });
+    if (p === "/api/trails" && req.method === "GET") {
+      const lat = url.searchParams.get("lat"), lon = url.searchParams.get("lon");
+      return trails.search(url.searchParams.get("q"), lat && lon ? { lat: Number(lat), lon: Number(lon) } : null).then(r => reply(null, r))
+        .catch(e => reply({ status: e.status || 502, error: e.message || "No se pudo buscar el sendero." }));
+    }
+    if (p === "/api/trail" && req.method === "GET") {
+      return trails.detail(String(url.searchParams.get("id") || "")).then(r => reply(null, r))
+        .catch(e => reply({ status: e.status || 502, error: e.message || "No se pudo cargar el sendero." }));
+    }
+    if (p === "/api/trail/send" && req.method === "POST") return readBody(req, res, 1024 * 1024, b => trailSend(b, reply));
     return sendJSON(res, 404, { error: "No existe" });
   }
 

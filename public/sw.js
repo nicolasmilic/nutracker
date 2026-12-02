@@ -3,7 +3,7 @@
  * haya red) y se actualiza en segundo plano; si llegó una versión nueva de la
  * página, avisa a las pestañas abiertas. Los datos tienen su propia caché en
  * localStorage y /api siempre va a la red. */
-const CACHE = "nutracker-v4";
+const CACHE = "nutracker-v5";
 const SHELL = ["/", "/garmin.html", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", e => {
