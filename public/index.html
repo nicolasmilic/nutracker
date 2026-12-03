@@ -672,6 +672,30 @@ try{ if(localStorage.getItem("nt_pid") === "p1" && localStorage.getItem("nt_pane
   .stbtn{background:var(--accent-dim); border:1px solid rgba(94,234,212,.3); color:var(--accent); border-radius:99px; padding:5px 11px; font:700 11.5px var(--font); text-transform:none; letter-spacing:0; cursor:pointer;}
   .tabbar .pnl{display:none;} body.haspanel .tabbar .pnl{display:flex;} body.haspanel .tabbar .nopnl{display:none;}
 
+  /* ===== Comida v2 (Claude Design) ===== */
+  .sheet{border-radius:28px 28px 0 0; background:#0c111c;}
+  .chathead h2{display:flex; align-items:center; gap:10px; font-size:17px;}
+  .chathead .cav{width:40px; height:40px; flex-shrink:0; border-radius:50%; background:linear-gradient(135deg,#4ade80,#0ea5a4); display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 0 0 3px rgba(74,222,128,.2);}
+  .chathead h2 small{display:block; font-size:11.5px; font-weight:600; color:#4ade80;}
+  .chatctx{display:flex; justify-content:space-between; gap:8px; padding:9px 12px; margin:0 0 6px; border-radius:14px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); font-size:12px; color:#9aa6bd;}
+  .chatctx b{color:#f3f5fb;}
+  .bub{font-size:14px;}
+  .bub.u{background:linear-gradient(135deg,#5eead4,#0ea5a4); color:#04111a; font-weight:600; border:none; border-radius:18px 18px 4px 18px;}
+  .bub.a{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:18px 18px 18px 4px;}
+  .proposal{border-radius:18px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); padding:12px;}
+  .typing{align-self:flex-start; display:flex; gap:5px; padding:12px 14px; border-radius:18px; background:rgba(255,255,255,.06); font-size:0;}
+  .typing::before, .typing::after, .typing{--d:#5eead4;}
+  .typing::before, .typing::after{content:""; width:7px; height:7px; border-radius:50%; background:var(--d); animation:tdot 1s infinite alternate;}
+  .typing::after{animation-delay:.3s; opacity:.6;}
+  @keyframes tdot{to{transform:translateY(-4px); opacity:.4;}}
+  .chatchips button{background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.09);}
+  #chatInput{border-radius:22px !important;}
+  #chatSend{border-radius:50%; background:linear-gradient(135deg,#5eead4,#0ea5a4); color:#04111a; border:none; font-weight:800;}
+  .porc{display:flex; gap:6px; margin:4px 0 10px;}
+  .porc button{flex:1; height:42px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); color:#9aa6bd; font-weight:700; font-size:14px; font-family:inherit; cursor:pointer;}
+  .porc button.on{background:rgba(94,234,212,.16); border-color:rgba(94,234,212,.45); color:#5eead4;}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom)) !important; border:1px solid rgba(94,234,212,.3); background:rgba(20,26,40,.96);}
+  .toast::before{content:"✓"; width:22px; height:22px; flex-shrink:0; border-radius:50%; background:#5eead4; color:#04111a; font-weight:900; font-size:12px; display:flex; align-items:center; justify-content:center;}
   /* ===== barra inferior (compartida con el panel) ===== */
   .tabbar{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom)); width:min(460px, calc(100% - 24px)); height:64px; border-radius:24px; background:rgba(14,18,28,.92); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.08); display:flex; align-items:center; justify-content:space-around; z-index:40; box-shadow:0 10px 40px rgba(0,0,0,.5);}
   .tabbar a, .tabbar button{background:none; border:none; color:#7c8aa5; font:600 10px/1 var(--font); display:flex; flex-direction:column; align-items:center; gap:4px; text-decoration:none; cursor:pointer; min-width:56px; padding:6px 0; -webkit-tap-highlight-color:transparent;}
@@ -681,6 +705,24 @@ try{ if(localStorage.getItem("nt_pid") === "p1" && localStorage.getItem("nt_pane
   .tabbar .cam:active{transform:scale(.94);}
 
   @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important;} }
+
+  /* ===== PC v2: menú lateral (Claude Design) ===== */
+  @media (min-width:1100px){
+    body{max-width:1500px !important; margin:0 !important; padding-left:276px !important; padding-right:36px !important; padding-bottom:40px !important;}
+    .tabbar{left:16px; top:16px; bottom:16px; transform:none; width:228px; height:auto; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:4px; padding:84px 12px 16px; border-radius:26px; background:rgba(12,16,26,.88);}
+    .tabbar::before{content:"ATLAS"; position:absolute; top:28px; left:24px; font:800 22px/1 var(--font); letter-spacing:.14em; background:linear-gradient(135deg,#5eead4,#0ea5a4); -webkit-background-clip:text; background-clip:text; color:transparent;}
+    .tabbar::after{content:"NICO"; position:absolute; top:31px; left:128px; font:800 10px/1 var(--font); letter-spacing:.2em; color:#7c8aa5; padding:3px 6px; border:1px solid rgba(255,255,255,.12); border-radius:6px;}
+    .tabbar a, .tabbar button{flex-direction:row; justify-content:flex-start; gap:12px; font-size:14px; font-weight:600; padding:12px 14px; border-radius:14px; min-width:0; color:#9aa6bd; transition:background .15s, color .15s;}
+    .tabbar a:hover, .tabbar button:hover{background:rgba(255,255,255,.05); color:#f3f5fb;}
+    .tabbar .on{background:rgba(94,234,212,.12); color:#5eead4;}
+    .tabbar .i{font-size:18px; width:22px; text-align:center;}
+    .tabbar .cam{order:99; margin:auto 0 0; width:auto; height:54px; border-radius:16px; border:none; font-size:18px; gap:8px; color:#04111a; justify-content:center;}
+    .tabbar .cam::after{content:"Foto a mi plato"; font-size:14px; font-weight:800;}
+    .toast{bottom:28px !important;}
+  }
+  @media (min-width:1100px){
+    .layout{grid-template-columns:minmax(0,460px) minmax(0,1fr); gap:36px;}
+  }
 </style>
 </head>
 <body>
@@ -777,7 +819,8 @@ try{ if(localStorage.getItem("nt_pid") === "p1" && localStorage.getItem("nt_pane
 <div class="overlay" id="ovChat">
   <div class="sheet chatsheet">
     <button class="closex" data-close="ovChat">✕</button>
-    <div class="chathead"><h2>🥗 Tu nutricionista</h2><button class="gustosbtn" id="btnPrefs">❤️ Mis gustos</button></div>
+    <div class="chathead"><h2><span class="cav">🥗</span><span>Nutricionista<small>● conoce tu día y tus gustos</small></span></h2><button class="gustosbtn" id="btnPrefs">❤️ Mis gustos</button></div>
+    <div class="chatctx" id="chatCtx"></div>
     <div class="chatlog" id="chatLog"></div>
     <div class="chatchips" id="chatChips"></div>
     <div class="chatbar">
@@ -811,6 +854,7 @@ try{ if(localStorage.getItem("nt_pid") === "p1" && localStorage.getItem("nt_pane
     <h2 id="manualTitle">Agregar manual</h2>
     <label>Nombre</label>
     <input id="mName" placeholder="Ej: Yogurt con granola">
+    <div class="porc" id="mPorc" style="display:none"><button data-pf="0.5">½</button><button data-pf="0.75">¾</button><button data-pf="1" class="on">1</button><button data-pf="1.5">1½</button><button data-pf="2">2</button></div>
     <div class="row2">
       <div><label>Calorías (kcal)</label><input id="mKcal" type="number" inputmode="numeric" placeholder="0"></div>
       <div><label>Proteína (g)</label><input id="mProt" type="number" inputmode="numeric" placeholder="0"></div>
@@ -1568,6 +1612,7 @@ $("importFile").addEventListener("change", e => {
 let editing = null; // entrada existente que se está corrigiendo
 function nowTime(){ return new Date().toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}); } // siempre 24 h ("17:59")
 $("btnManual").onclick = () => {
+  $("mPorc").style.display = "none";
   editing = null;
   ["mName","mKcal","mProt","mCarb","mFat"].forEach(i => $(i).value="");
   $("manualTitle").textContent = "Agregar manual"; $("mAdd").textContent = "Agregar"; $("mDel").style.display = "none";
@@ -1580,6 +1625,17 @@ function editEntry(id){
   $("mName").value = e.name; $("mKcal").value = Math.round(e.kcal);
   $("mProt").value = Math.round(e.prot); $("mCarb").value = Math.round(e.carb); $("mFat").value = Math.round(e.fat);
   $("manualTitle").textContent = "Editar comida"; $("mAdd").textContent = "Guardar cambios"; $("mDel").style.display = "";
+  // porción: escala las calorías y macros desde lo que se registró
+  const base = {kcal: e.kcal, prot: e.prot, carb: e.carb, fat: e.fat};
+  $("mPorc").style.display = "";
+  $("mPorc").querySelectorAll("button").forEach(b => {
+    b.classList.toggle("on", b.dataset.pf === "1");
+    b.onclick = () => {
+      const k = Number(b.dataset.pf);
+      $("mKcal").value = Math.round(base.kcal * k); $("mProt").value = Math.round(base.prot * k); $("mCarb").value = Math.round(base.carb * k); $("mFat").value = Math.round(base.fat * k);
+      $("mPorc").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    };
+  });
   open("ovManual");
 }
 $("mDel").onclick = () => {
@@ -1901,6 +1957,10 @@ $("pSave").onclick = () => {
 function renderChat(){
   const log = $("chatLog");
   renderChatChips();
+  { // resumen del día arriba del chat
+    const d = dayStats(), left = Math.round(d.goal - d.tot.k), pl = d.gp ? Math.round(d.gp - d.tot.p) : null;
+    $("chatCtx").innerHTML = `<span>${left >= 0 ? "Quedan" : "Te pasaste"} <b>${Math.abs(left)} kcal</b></span>${pl != null ? `<span>Proteína <b style="color:#93c5fd">${pl > 0 ? "−" + pl : "✓"} g</b></span>` : ""}<span>${d.es.length} ${d.es.length === 1 ? "comida" : "comidas"} hoy</span>`;
+  }
   if(!chatMsgs.length){
     const d = dayStats(), m = momentoAhora(), left = Math.round(d.goal - d.tot.k), pf = getPrefs();
     const favs = pf.fav[m].length;

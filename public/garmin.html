@@ -421,6 +421,114 @@
   .tabbar .cam{width:62px; height:62px; min-width:0; margin-top:-30px; padding:0; justify-content:center; border-radius:22px; background:linear-gradient(135deg,#5eead4,#0ea5a4); font-size:26px; border:4px solid #05070d; box-shadow:0 10px 30px rgba(14,165,164,.55);}
   .tabbar .cam:active{transform:scale(.94);}
 
+
+  /* ===== Senderos v2 ===== */
+  .trsh:has(.lmap){max-width:760px;}
+  .tcap{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#7c8aa5; font-weight:700;}
+  .tsearch{display:flex; gap:8px;} .tsearch .trin{flex:1; margin:0;} .tsearch .btn{width:auto; margin:0; padding:0 18px;}
+  .tfilt{display:flex; gap:6px; overflow-x:auto; margin:10px 0; scrollbar-width:none;}
+  .tf{flex-shrink:0; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); color:#c9d2e3; border-radius:999px; padding:8px 12px; font-weight:700; font-size:12.5px; font-family:inherit; cursor:pointer;}
+  .tf.on{background:#f3f5fb; color:#05070d; border-color:#f3f5fb;}
+  .lmap{height:min(56vh,520px); margin-top:0; border-radius:22px; border:1px solid rgba(255,255,255,.08); background:#0b1410;}
+  #trLMap{height:100%; background:#0b1410;}
+  .tdmap{position:relative; margin:-16px -16px 0;}
+  .tdmap .lmap{height:330px; border:none; border-radius:26px 26px 0 0;}
+  .tdmap::after{content:""; position:absolute; left:0; right:0; bottom:0; height:70px; background:linear-gradient(180deg,rgba(11,15,26,0),#0b0f1a); pointer-events:none; z-index:500;}
+  .tglass{background:rgba(10,14,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.12); color:#f3f5fb; cursor:pointer; font-family:inherit; box-shadow:0 6px 20px rgba(0,0,0,.4);}
+  .tback{position:absolute; z-index:1001; top:14px; left:14px; width:42px; height:42px; border-radius:14px; font-size:20px;}
+  .tarea{position:absolute; z-index:1000; top:12px; left:50%; transform:translateX(-50%); white-space:nowrap; padding:9px 14px; border-radius:999px; color:#5eead4; font-weight:700; font-size:12.5px;}
+  .tloc{position:absolute; z-index:1000; right:12px; top:136px; width:44px; height:44px; border-radius:14px; font-size:19px;}
+  .tlayers{position:absolute; z-index:1000; right:12px; top:12px; display:flex; flex-direction:column; border-radius:14px; overflow:hidden; background:rgba(10,14,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.12); box-shadow:0 6px 20px rgba(0,0,0,.4);}
+  .tlayers button{background:none; border:none; border-top:1px solid rgba(255,255,255,.08); color:#9aa6bd; font-weight:800; font-size:10.5px; font-family:inherit; letter-spacing:.03em; padding:10px 9px; cursor:pointer;}
+  .tlayers button:first-child{border-top:none;} .tlayers button.on{background:rgba(94,234,212,.18); color:#5eead4;}
+  .lmap .leaflet-bar{border:none !important; border-radius:12px !important; overflow:hidden; box-shadow:0 6px 20px rgba(0,0,0,.4) !important;}
+  .lmap .leaflet-bar a{background:rgba(10,14,24,.85) !important; color:#f3f5fb !important; border-color:rgba(255,255,255,.1) !important;}
+  .lmap .leaflet-control-attribution{background:rgba(4,6,12,.6) !important; color:#7c8aa5 !important; font-size:9px;} .lmap .leaflet-control-attribution a{color:#9aa6bd !important;}
+  .lmap .leaflet-popup-content-wrapper, .lmap .leaflet-popup-tip{background:#0f1522; color:#f3f5fb; border:1px solid rgba(255,255,255,.1); box-shadow:0 10px 30px rgba(0,0,0,.5);}
+  .lmap .leaflet-popup-content{margin:12px 14px; font-family:inherit; font-size:13px;} .lmap .leaflet-popup-close-button{color:#9aa6bd !important;}
+  .lmap .leaflet-tooltip{background:#0f1522; color:#f3f5fb; border:1px solid rgba(255,255,255,.12); font-weight:700;}
+  .tpin{background:none; border:none;}
+  .tpinb{width:28px; height:28px; box-sizing:border-box; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); background:var(--c); border:3px solid #fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,.45);}
+  .tpinb b{transform:rotate(45deg); color:#fff; font-size:12px; font-weight:800; text-shadow:0 1px 2px rgba(0,0,0,.4);}
+  .tpinb.big{width:34px; height:34px; box-shadow:0 0 0 7px rgba(255,255,255,.18), 0 6px 14px rgba(0,0,0,.5);}
+  .tme i, .tstart i, .tend i, .thov i{display:block; width:18px; height:18px; box-sizing:border-box; border-radius:50%; border:3px solid #fff;}
+  .tme i{background:#3b82f6; box-shadow:0 0 0 8px rgba(59,130,246,.25); animation:tmep 2s ease-out infinite;}
+  @keyframes tmep{0%{box-shadow:0 0 0 0 rgba(59,130,246,.45);} 100%{box-shadow:0 0 0 18px rgba(59,130,246,0);}}
+  .tstart i{background:#22c55e;} .tend i{background:#ef4444;} .thov i{width:16px; height:16px; background:#04060c; border-color:#5eead4; border-width:4px;}
+  .pkic span{position:absolute; left:50%; top:24px; transform:translateX(-50%); white-space:nowrap; font:700 10.5px Inter,system-ui,sans-serif; color:#f3f5fb; background:rgba(10,14,24,.8); padding:2px 6px; border-radius:6px;}
+  .zfar .pkic span{display:none;}
+  .tcards{display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; margin:10px -16px 0; padding:2px 16px 8px; scrollbar-width:none;}
+  .tcardx{flex:0 0 280px; scroll-snap-align:center; border-radius:22px; padding:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); cursor:pointer; display:flex; flex-direction:column; gap:10px; transition:border-color .2s, background .2s;}
+  .tcardx.sel{background:linear-gradient(140deg, rgba(94,234,212,.14), rgba(11,18,32,1) 70%); border-color:var(--c);}
+  .tch{display:flex; gap:10px; align-items:center;}
+  .tnum{width:30px; height:30px; flex-shrink:0; border-radius:10px; background:var(--c); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center;}
+  .tcn{min-width:0;} .tcn b{display:block; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} .tcn small{font-size:11.5px; color:#9aa6bd;}
+  .tcardx svg{width:100%; height:64px; background:rgba(6,9,16,.5); border-radius:12px;}
+  .tcs{display:flex; gap:12px; font-size:12px; color:#c9d2e3; align-items:center;} .tgo{margin-left:auto; color:#5eead4; font-weight:800;}
+  .thead{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+  .tdbody{display:flex; flex-direction:column; gap:12px; margin-top:-34px; position:relative; z-index:600;}
+  .tbadges{display:flex; gap:6px; flex-wrap:wrap;} .tbadges span{font-size:10.5px; font-weight:800; letter-spacing:.04em; padding:5px 9px; border-radius:8px; background:rgba(255,255,255,.07); color:#c9d2e3;}
+  .ttitle{font-size:26px; font-weight:800; letter-spacing:-.6px; margin:0;} .tsub{font-size:13px; color:#9aa6bd; margin-top:-6px;}
+  .tstats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px;}
+  .tstat{background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); border-radius:16px; padding:10px; display:flex; flex-direction:column; gap:2px; min-width:0;}
+  .tstat small{font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#7c8aa5; font-weight:700;} .tstat b{font-size:19px; font-weight:800;} .tstat span{font-size:10.5px; color:#7c8aa5;}
+  .tcard{position:relative; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); border-radius:20px; padding:14px;}
+  .tpinfo{font-size:12px; color:#5eead4; font-weight:700;}
+  .tprof{width:100%; height:130px; display:block; margin-top:10px; touch-action:pan-y; cursor:crosshair;}
+  .tpdot{position:absolute; width:12px; height:12px; border-radius:50%; background:#04060c; border:3px solid #5eead4; transform:translate(-50%,-50%); pointer-events:none;}
+  .tpax{display:flex; justify-content:space-between; font-size:11px; color:#7c8aa5; margin-top:6px;}
+  .tchips{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
+  .tchip{padding:7px 11px; border-radius:999px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); color:#c9d2e3; font-weight:600; font-size:12px; font-family:inherit; text-decoration:none; cursor:pointer;}
+  .tsend{position:sticky; bottom:calc(8px + env(safe-area-inset-bottom)); display:flex; gap:8px; z-index:700; margin-top:6px;}
+  .tsend .btn{margin:0; height:54px; padding:0; font-size:15px; font-weight:800; box-shadow:0 12px 30px rgba(14,165,164,.45);} .tsend .sec2{width:auto; padding:0 16px; box-shadow:none;}
+
+  /* ===== Panel v2 (Claude Design) ===== */
+  .nav{background:rgba(255,255,255,.04); border-radius:16px; padding:4px; gap:4px;}
+  .nav button{background:none; border:none; border-radius:12px; padding:8px 13px; color:#9aa6bd; box-shadow:none;}
+  .nav button.on{background:#f3f5fb; color:#05070d; border:none; box-shadow:none;}
+  .card{border-radius:22px;}
+  .card > h2{font-size:13.5px; letter-spacing:0; text-transform:none; color:#c9d2e3; font-weight:700; justify-content:flex-start; gap:10px; margin-bottom:14px;}
+  .card > h2 .hic{width:34px; height:34px; flex-shrink:0; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:17px; background:var(--hb, rgba(255,255,255,.06));}
+  .card > h2 > b{margin-left:auto; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.07);}
+  .tagrow{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;}
+  .tag{display:flex; align-items:center; gap:8px; border-radius:16px; padding:11px 12px; text-align:left; color:#9aa6bd; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); box-shadow:none;}
+  .tag::after{content:""; margin-left:auto; width:20px; height:20px; flex-shrink:0; box-sizing:border-box; border-radius:7px; border:2px solid rgba(255,255,255,.2);}
+  .tag.on{background:rgba(94,234,212,.14); border-color:rgba(94,234,212,.4); color:#f3f5fb; box-shadow:none;}
+  .tag.on::after{content:"✓"; background:#5eead4; border-color:#5eead4; color:#04111a; font-size:13px; font-weight:900; display:flex; align-items:center; justify-content:center;}
+  .ins{padding:12px; margin-bottom:8px; border:1px solid rgba(255,255,255,.07); border-radius:16px; background:rgba(255,255,255,.03);}
+  .ins:last-of-type{border-bottom:1px solid rgba(255,255,255,.07);}
+  .ins>div{border-left:none; padding-left:0; flex:1;}
+  .ins::after{content:"▲"; font-size:12px; font-weight:900; color:var(--c); align-self:center;} .ins.bad::after{content:"▼";}
+  .stseg{display:flex; gap:4px; background:rgba(255,255,255,.05); border-radius:10px; padding:3px; overflow-x:auto; scrollbar-width:none; margin-bottom:12px;}
+  .stseg button{flex-shrink:0; background:none; border:none; color:#9aa6bd; border-radius:8px; padding:6px 10px; font-weight:700; font-size:12px; font-family:inherit; cursor:pointer;}
+  .stseg button.on{background:rgba(255,255,255,.12); color:#f3f5fb;}
+  .stbig{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;} .stbig b{font-size:30px; font-weight:800; letter-spacing:-.6px;} .stbig span{font-size:12.5px; font-weight:700;}
+  .stsvg{width:100%; height:110px; display:block; margin-top:8px;}
+  .skel .card{display:flex; flex-direction:column; gap:12px;}
+  .skel i, .skel b{display:block; height:12px; border-radius:8px; background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.11),rgba(255,255,255,.05)); background-size:200% 100%; animation:skel 1.2s linear infinite;}
+  .skel b{width:96px; height:96px; border-radius:50%; align-self:center;}
+  @keyframes skel{to{background-position:-200% 0;}}
+
+  /* ===== PC v2: menú lateral (Claude Design) ===== */
+  @media (min-width:1100px){
+    body{max-width:1500px !important; margin:0 !important; padding-left:276px !important; padding-right:36px !important; padding-bottom:40px !important;}
+    .tabbar{left:16px; top:16px; bottom:16px; transform:none; width:228px; height:auto; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:4px; padding:84px 12px 16px; border-radius:26px; background:rgba(12,16,26,.88);}
+    .tabbar::before{content:"ATLAS"; position:absolute; top:28px; left:24px; font:800 22px/1 var(--font); letter-spacing:.14em; background:linear-gradient(135deg,#5eead4,#0ea5a4); -webkit-background-clip:text; background-clip:text; color:transparent;}
+    .tabbar::after{content:"NICO"; position:absolute; top:31px; left:128px; font:800 10px/1 var(--font); letter-spacing:.2em; color:#7c8aa5; padding:3px 6px; border:1px solid rgba(255,255,255,.12); border-radius:6px;}
+    .tabbar a, .tabbar button{flex-direction:row; justify-content:flex-start; gap:12px; font-size:14px; font-weight:600; padding:12px 14px; border-radius:14px; min-width:0; color:#9aa6bd; transition:background .15s, color .15s;}
+    .tabbar a:hover, .tabbar button:hover{background:rgba(255,255,255,.05); color:#f3f5fb;}
+    .tabbar .on{background:rgba(94,234,212,.12); color:#5eead4;}
+    .tabbar .i{font-size:18px; width:22px; text-align:center;}
+    .tabbar .cam{order:99; margin:auto 0 0; width:auto; height:54px; border-radius:16px; border:none; font-size:18px; gap:8px; color:#04111a; justify-content:center;}
+    .tabbar .cam::after{content:"Foto a mi plato"; font-size:14px; font-weight:800;}
+    .toast{bottom:28px !important;}
+  }
+  @media (min-width:1100px){
+    .topwrap{margin-left:-36px; margin-right:-36px; padding-left:36px; padding-right:36px;}
+    .topwrap .top > a.iconbtn{display:none;}
+    .topwrap .top h1{margin-left:0 !important;}
+  }
+  @media (min-width:1560px){ #root{column-count:3;} }
 </style>
 </head>
 <body>
@@ -977,6 +1085,42 @@ function bindSpy(){
   }, {passive:true});
 }
 
+const H_IC = [[/^Recuperación/, "🔋", "rgba(34,197,94,.18)"], [/^Sueño/, "😴", "rgba(99,102,241,.2)"], [/^HRV/, "💓", "rgba(94,234,212,.15)"], [/^Body Battery/, "⚡", "rgba(251,191,36,.16)"],
+  [/^Frecuencia/, "❤️", "rgba(244,63,94,.16)"], [/^Actividad/, "👟", "rgba(167,139,250,.18)"], [/^Diario/, "📓", "rgba(94,234,212,.15)"], [/^Qué afecta/, "🧪", "rgba(94,234,212,.15)"],
+  [/^Tendencia/, "📈", "rgba(96,165,250,.16)"], [/^(Rachas|Logros|Medallas)/, "🏅", "rgba(251,191,36,.16)"], [/^Resumen/, "🗓️", "rgba(167,139,250,.18)"], [/^(Entrenamientos|Actividades)/, "🏋️", "rgba(244,63,94,.16)"],
+  [/^Comida/, "🍽️", "rgba(94,234,212,.15)"], [/^(Clima|Tiempo)/, "☀️", "rgba(251,191,36,.16)"], [/^Calendario|^Mapa/, "🗓️", "rgba(34,197,94,.16)"]];
+
+/* ---------- progreso de fuerza (kilos de las rutinas enviadas al reloj) ---------- */
+let strength = null, strengthSel = null, strengthAt = 0;
+async function loadStrength(){
+  if(strength && Date.now() - strengthAt < 10 * 60e3){ drawStrength(); return; }
+  try{
+    const r = await fetch("/api/strength", {headers: hdr()});
+    if(!r.ok) return;
+    strength = await r.json(); strengthAt = Date.now(); drawStrength();
+  }catch(e){}
+}
+function drawStrength(){
+  const box = $("strengthBox"); if(!box || !strength) return;
+  const L = strength.lifts || [];
+  if(!L.length){ box.innerHTML = ""; return; }
+  const main = ["banca", "remo_barra", "sentadilla", "peso_muerto", "militar", "dominadas"];
+  const opts = L.slice().sort((a, b) => (main.indexOf(a.id) + 1 || 99) - (main.indexOf(b.id) + 1 || 99)).slice(0, 8);
+  if(!strengthSel || !opts.some(o => o.id === strengthSel)) strengthSel = opts[0].id;
+  const s = opts.find(o => o.id === strengthSel), p = s.pts, last = p[p.length - 1], first = p[0], diff = last[1] - first[1];
+  const W = 600, H = 110, lo = Math.min(...p.map(x => x[1])), hi = Math.max(...p.map(x => x[1])), sp = (hi - lo) || 1;
+  const X = i => p.length === 1 ? W / 2 : 12 + i / (p.length - 1) * (W - 24), Y = v => 14 + (1 - (v - lo) / sp) * (H - 28);
+  const pl = p.map((x, i) => X(i).toFixed(1) + "," + Y(x[1]).toFixed(1)).join(" ");
+  const wk = Math.max(1, Math.round((new Date(last[0]) - new Date(first[0])) / 6048e5));
+  box.innerHTML = `<div class="card"><h2><span class="hic" style="--hb:rgba(244,63,94,.16)">🏋️</span>Progreso de fuerza</h2>
+    <div class="stseg">${opts.map(o => `<button data-st="${esc(o.id)}" class="${o.id === strengthSel ? "on" : ""}">${esc(o.label)}</button>`).join("")}</div>
+    <div class="stbig"><b>${String(last[1]).replace(".", ",")} kg</b>${p.length > 1 ? `<span style="color:${diff > 0 ? "#4ade80" : diff < 0 ? "#f87171" : "#9aa6bd"}">${diff > 0 ? "+" : ""}${String(diff).replace(".", ",")} kg en ${wk} ${wk === 1 ? "semana" : "semanas"}</span>` : '<span style="color:#9aa6bd">primera sesión registrada</span>'}</div>
+    <svg class="stsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="M0 ${H/3}H${W}M0 ${2*H/3}H${W}" stroke="rgba(255,255,255,.06)"/>
+      <polyline points="${pl}" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+    <div class="note" style="margin-top:6px">${p.length} ${p.length === 1 ? "sesión" : "sesiones"} · ${short(first[0])} → ${short(last[0])} · kilos de las rutinas que enviaste al reloj${last[2] ? " · última: " + last[2] + " reps" : ""}</div></div>`;
+  box.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { strengthSel = b.dataset.st; drawStrength(); });
+}
+
 function setDateBar(){
   $("dateLbl").textContent = fmtDay(date);
   $("dateLbl").classList.toggle("past", date !== todayS);
@@ -1005,10 +1149,15 @@ function render(isQuiet){
     ${planCard(d)}${alertsCard(d)}<div id="wxslot"></div>${trainerCard()}${foodCard(d)}${coachCard()}
     ${sec("s-cuerpo","❤️","Cuerpo")}${recoveryCard(d)}${sleepCard(d)}${hrvCard(d)}${bodyBatteryCard(d)}${hrCard(d)}${dayCard(d)}
     ${sec("s-habitos","🧠","Hábitos y logros")}${journalCard(d)}${insightsCard(d)}${achievementsCard(d)}${weeklyCard()}
-    ${sec("s-tend","📈","Tendencias")}${trendCard(d)}
+    ${sec("s-tend","📈","Tendencias")}<div id="strengthBox"></div>${trendCard(d)}
     ${sec("s-entreno","🏋️","Entrenamientos")}${actCard(d)}
     <div class="note foot" style="text-align:center">Datos de Garmin Connect · el esfuerzo y la recuperación son estimaciones propias</div>`;
   document.querySelectorAll(".act").forEach(a => a.onclick = e => { if(!e.target.closest(".mus")) a.classList.toggle("open"); });
+  document.querySelectorAll("#root .card > h2").forEach(h => {
+    const t = h.textContent, m = H_IC.find(([re]) => re.test(t));
+    if(m && !h.querySelector(".hic")) h.insertAdjacentHTML("afterbegin", `<span class="hic" style="--hb:${m[2]}">${m[1]}</span>`);
+  });
+  loadStrength();
   bindCoach(); bindJournal(d); drawHeat(d); bindWeekly(); drawWeather(); bindSpy(); bindRpe(); bindTrainer();
   if(keep){
     const inp = $("coachIn");
@@ -1038,7 +1187,7 @@ async function load(silent){
     weeklyText = null; lastTxt = ""; shownDate = null;
     const c = readCache(date);
     if(c){ data = c.data; shownDate = date; render(); stamp(c.t, true); }
-    else{ $("who").textContent = "Panel Garmin"; $("root").innerHTML = '<div class="state"><div class="spinner"></div>Cargando datos de Garmin…</div>'; }
+    else{ $("who").textContent = "Panel Garmin"; $("root").innerHTML = '<div class="skel"><div class="card"><i style="width:55%"></i><b></b><i></i><i style="width:70%"></i></div><div class="card"><i style="width:40%"></i><i></i><i style="width:85%"></i></div><div class="card"><i style="width:35%"></i><i></i></div><div class="note" style="text-align:center">Trayendo tus datos de Garmin…</div></div>'; }
   }
   $("btnReload").classList.add("spin");
   try{
@@ -1262,82 +1411,124 @@ function trTopo(pts){
     <rect x="${W - 196}" y="${H - 16}" width="196" height="16" fill="rgba(255,255,255,.75)"/><text x="${W - 4}" y="${H - 4}" font-size="10" fill="#333" text-anchor="end">© OpenStreetMap · OpenTopoMap (CC-BY-SA)</text></svg>`;
 }
 /* dificultad estimada: km-esfuerzo (km + cada 100 m de subida cuenta como 1 km) del recorrido completo */
-function trDiff(d){
+/* ===== Senderos v2 (diseño de Claude Design): mapa grande, capas, pines numerados y tarjetas ===== */
+function trLevel(d){
   // ida y vuelta: a la vuelta se sube lo que se bajó a la ida
   const back = d.kind === "cumbre" ? 2 : 1, up = (d.up || 0) + (back === 2 ? d.down || 0 : 0), km = d.dist / 1000 * back, ke = km + up / 100;
   let lv = ke < 10 ? 0 : ke < 20 ? 1 : ke < 30 ? 2 : 3;
   if(/alpine/.test(d.sac || "")) lv = 3;
   else if(d.sac === "demanding_mountain_hiking") lv = Math.max(lv, 2);
-  const L = [["Fácil", "var(--green)"], ["Moderada", "var(--yellow)"], ["Difícil", "var(--orange)"], ["Muy difícil", "var(--red)"]][lv];
-  const txt = (back === 2 ? `Ida y vuelta: ~${km.toFixed(1)} km, +${Math.round(up)} m, ` : "") + `~${(km / 4.5 + up / 600).toFixed(1)} h en total`;
-  return `<div class="trwhy" style="margin-top:0"><b style="color:${L[1]}">● Dificultad ${L[0]}</b> · ${txt}. <span style="opacity:.8">Estimación por distancia y desnivel; revisa el estado del sendero y el clima antes de ir.</span></div>`;
+  const L = [["Fácil", "#4ade80"], ["Moderada", "#fbbf24"], ["Difícil", "#fb923c"], ["Muy difícil", "#f87171"]][lv];
+  return {lv, label: L[0], color: L[1], back, km, up, h: km / 4.5 + up / 600};
+}
+function trDiff(d){
+  const v = trLevel(d);
+  return `<div class="trwhy" style="margin-top:0">${v.back === 2 ? `Ida y vuelta: ~${v.km.toFixed(1)} km, +${Math.round(v.up)} m, ` : ""}~${v.h.toFixed(1)} h en total. <span style="opacity:.8">Estimación por distancia y desnivel; revisa el estado del sendero y el clima antes de ir.</span></div>`;
 }
 function trLinks(d){
-  const q = encodeURIComponent(d.name.replace(/ · acceso d+$/, ""));
-  const osm = /^rd+$/.test(d.id || "") ? "https://www.openstreetmap.org/relation/" + d.id.slice(1) : `https://www.openstreetmap.org/?mlat=${d.start[0]}&mlon=${d.start[1]}#map=14/${d.start[0]}/${d.start[1]}`;
-  const a = (u, t) => `<a class="qchip" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;margin:6px 6px 0 0">${t}</a>`;
-  return `<div style="margin-top:10px"><div class="note" style="margin:0">Revísalo con fotos y comentarios de otros:</div>${a("https://www.google.com/search?q=" + q + "+wikiloc", "Wikiloc ↗")}${a("https://www.alltrails.com/search?q=" + q, "AllTrails ↗")}${a(osm, "OpenStreetMap ↗")}</div>`;
+  const q = encodeURIComponent(d.name.replace(/ · acceso \d+$/, ""));
+  const osm = /^r\d+$/.test(d.id || "") ? "https://www.openstreetmap.org/relation/" + d.id.slice(1) : `https://www.openstreetmap.org/?mlat=${d.start[0]}&mlon=${d.start[1]}#map=14/${d.start[0]}/${d.start[1]}`;
+  const a = (u, t) => `<a class="tchip" href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  return `<div class="tchips">${a("https://www.google.com/search?q=" + q + "+wikiloc", "Wikiloc ↗")}${a("https://www.alltrails.com/search?q=" + q, "AllTrails ↗")}${a(osm, "OpenStreetMap ↗")}</div>`;
 }
+/* perfil interactivo: al deslizar el dedo muestra km, altura y pendiente, y mueve un punto en el mapa */
+let trProf = null;
 function trProfile(pts){
-  const W = 600, H = 130, L = 34, B = 18, ds = [0];
+  const W = 600, H = 150, B = 6, ds = [0];
   for(let i = 1; i < pts.length; i++) ds.push(ds[i-1] + trHav(pts[i-1], pts[i]));
   const el = pts.map(p => p[2]), lo = Math.min(...el), hi = Math.max(...el), tot = ds[ds.length - 1] || 1, span = (hi - lo) || 1;
-  const X = v => (L + v / tot * (W - L - 6)).toFixed(1), Y = v => (8 + (1 - (v - lo) / span) * (H - B - 8)).toFixed(1);
+  const X = v => +(v / tot * W).toFixed(1), Y = v => +(8 + (1 - (v - lo) / span) * (H - B - 8)).toFixed(1);
   const line = pts.map((p, i) => (i ? "L" : "M") + X(ds[i]) + "," + Y(p[2])).join("");
-  return `<svg class="trmap" style="margin-top:8px" viewBox="0 0 ${W} ${H}" role="img" aria-label="Altimetría">
-    <path d="${line}L${X(tot)},${H - B}L${X(0)},${H - B}Z" fill="rgba(94,234,212,.14)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2"/>
-    <text x="4" y="14" fill="var(--muted)" font-size="11">${hi} m</text><text x="4" y="${H - B}" fill="var(--muted)" font-size="11">${lo} m</text>
-    <text x="${W - 6}" y="${H - 4}" fill="var(--muted)" font-size="11" text-anchor="end">${(tot / 1000).toFixed(1)} km</text></svg>`;
+  trProf = {pts, ds, tot, X, Y};
+  return `<div class="tcard"><div class="thead"><span class="tcap">Perfil de altura</span><span id="trPInfo" class="tpinfo">desliza sobre el gráfico</span></div>
+    <svg id="trPSvg" class="tprof" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Altimetría">
+      <defs><linearGradient id="trPG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24" stop-opacity=".5"/><stop offset="1" stop-color="#22c55e" stop-opacity=".04"/></linearGradient></defs>
+      <path d="M0 ${H*.33}H${W}M0 ${H*.66}H${W}" stroke="rgba(255,255,255,.06)"/>
+      <path d="${line}L${W},${H}L0,${H}Z" fill="url(#trPG)"/><path d="${line}" fill="none" stroke="#fbbf24" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+      <g id="trPCur" style="display:none"><path id="trPLine" d="" stroke="#5eead4" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></g>
+    </svg><div id="trPDot" class="tpdot" style="display:none"></div>
+    <div class="tpax"><span>0 km · ${lo} m</span><span>${hi} m máx · ${(tot / 1000).toFixed(1)} km</span></div></div>`;
+}
+function trBindProfile(){
+  const svg = $("trPSvg"); if(!svg || !trProf) return;
+  const P = trProf, dot = $("trPDot"), wrap = svg.parentNode;
+  const at = ev => {
+    const r = svg.getBoundingClientRect(), x = Math.max(0, Math.min(1, ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width));
+    const target = x * P.tot; let i = 1; while(i < P.ds.length - 1 && P.ds[i] < target) i++;
+    const p = P.pts[i], prev = P.pts[Math.max(0, i - 3)], dd = P.ds[i] - P.ds[Math.max(0, i - 3)];
+    const slope = dd > 0 ? Math.round((p[2] - prev[2]) / dd * 100) : 0;
+    $("trPCur").style.display = ""; $("trPLine").setAttribute("d", `M${P.X(P.ds[i])} 0V150`);
+    const wr = wrap.getBoundingClientRect();
+    dot.style.display = ""; dot.style.left = (r.left - wr.left + P.X(P.ds[i]) / 600 * r.width) + "px"; dot.style.top = (r.top - wr.top + P.Y(p[2]) / 150 * r.height) + "px";
+    $("trPInfo").textContent = `km ${(P.ds[i] / 1000).toFixed(1)} · ${p[2]} m · ${slope > 0 ? "+" : ""}${slope} %`;
+    if(trHoverMk){ trHoverMk.setLatLng([p[0], p[1]]); if(!trHoverMk._map && trMapObj) trHoverMk.addTo(trMapObj); }
+  };
+  ["pointermove", "pointerdown", "touchmove"].forEach(k => svg.addEventListener(k, at, {passive: true}));
 }
 function trDetHtml(d){
-  const st = (v, l) => `<div><b>${v}</b><small>${l}</small></div>`;
-  return `<button class="qchip" id="trBack" style="margin-top:12px">‹ ${d.local ? "Volver" : "Resultados"}</button>
-    <h3 style="margin:12px 0 2px;font-size:16px">${esc(d.name)}</h3>${d.info ? `<div class="note" style="margin-top:2px">${esc(d.info)}</div>` : ""}
-    <div class="trstats">${st((d.dist / 1000).toFixed(1), "km")}${st(d.up != null ? "+" + d.up : "—", "m subida")}${st(d.max != null ? d.max : "—", "m máx")}${st(d.hours != null ? d.hours + " h" : "—", d.kind === "cumbre" ? "solo ida" : "aprox.")}</div>
-    ${trDiff(d)}${trMapHtml()}<div class="note" style="margin-top:10px">Cómo llegar al inicio:</div><div class="navrow">${trGlink(d.start[0], d.start[1], d.name)}</div>${d.pts.every(p => p[2] != null) ? trProfile(d.pts) : ""}
-    <div class="row2"><button class="btn" id="trSendC" ${tr.sending ? "disabled" : ""}>${tr.sending ? "Enviando…" : "⌚ Enviar al reloj"}</button><button class="btn sec2" id="trDl" style="width:auto;padding:13px 16px">⬇ GPX</button></div>
-    ${trLinks(d)}<div class="note">🟢 inicio · 🔴 fin${d.local ? "" : " · rutas © colaboradores de OpenStreetMap"}</div>`;
+  const v = trLevel(d), st = (val, l, u) => `<div class="tstat"><small>${l}</small><b>${val}</b><span>${u}</span></div>`;
+  const hasEle = d.pts.every(p => p[2] != null);
+  return `<div class="tdmap">${trMapHtml()}<button class="tglass tback" id="trBack" aria-label="Volver">‹</button></div>
+    <div class="tdbody">
+      <div class="tbadges"><span style="background:${v.color}22;color:${v.color}">● ${v.label.toUpperCase()}</span><span>${d.kind === "cumbre" ? "IDA Y VUELTA" : d.loop ? "CIRCULAR" : "SENDERO"}</span>${d.sac && TR_SAC[d.sac] ? `<span>${esc(TR_SAC[d.sac])}</span>` : ""}</div>
+      <h3 class="ttitle">${esc(d.name)}</h3>${d.info ? `<div class="tsub">${esc(d.info)}</div>` : ""}
+      <div class="tstats">${st((d.dist / 1000).toFixed(1), "Dist.", d.kind === "cumbre" ? "km ida" : "km")}${st(d.up != null ? "+" + d.up : "—", "Subida", "m")}${st(d.hours != null ? d.hours : v.h.toFixed(1), "Tiempo", "horas")}${st(d.max != null ? d.max : "—", "Máx.", "m s.n.m.")}</div>
+      ${trDiff(d)}
+      ${hasEle ? trProfile(d.pts) : ""}
+      <div class="tcap" style="margin:16px 0 8px">Cómo llegar al inicio</div><div class="navrow">${trGlink(d.start[0], d.start[1], d.name)}</div>
+      ${trLinks(d)}
+      <div class="tsend"><button class="btn" id="trSendC" ${tr.sending ? "disabled" : ""}>${tr.sending ? "Enviando…" : "⌚ Enviar ruta al reloj"}</button><button class="btn sec2" id="trDl" aria-label="Descargar GPX">⬇ GPX</button></div>
+      <div class="note">${d.local ? "" : "Rutas © colaboradores de OpenStreetMap"}</div>
+    </div>`;
+}
+const TR_SAC = {hiking: "T1 · caminata", mountain_hiking: "T2 · montaña", demanding_mountain_hiking: "T3 · exigente", alpine_hiking: "T4 · alpino", demanding_alpine_hiking: "T5 · alpino exigente", difficult_alpine_hiking: "T6 · alpino difícil"};
+const TR_FILT = [["easy", "🟢 Fácil", x => x.dist < 8000 && x.kind !== "cumbre"], ["k10", "≤ 10 km", x => x.dist <= 10000], ["peak", "⛰️ Cumbres", x => x.kind === "cumbre"], ["loop", "🔁 Circular", x => !!x.loop]];
+function trVisible(){
+  const r = tr.trail.res; if(!r) return [];
+  const f = TR_FILT.filter(([k]) => (tr.trail.filt || {})[k]);
+  return (r.results || []).map((x, i) => ({x, i})).filter(({x}) => f.every(([, , fn]) => fn(x)));
 }
 function trTrailHtml(){
   const t = tr.trail;
-  let h = `<div class="row2"><input class="trin" id="trQ" placeholder="Sendero o cerro (ej: Cerro La Campana)" value="${esc(t.q)}" enterkeyhint="search">
-    <button class="btn" id="trGo" style="width:auto;margin-top:0;padding:0 18px" ${t.busy ? "disabled" : ""}>Buscar</button></div>
-    <button class="btn sec2" id="trNear" ${t.busy ? "disabled" : ""}>📍 Senderos cerca de mí</button>
-    <div class="note">Gratis: busca en OpenStreetMap desde el servidor, sin depender de tu PC. Si OSM está saturado puede tardar hasta un minuto.</div>`;
-  if(!t.busy && !t.det) h += trMapHtml();
-  if(t.busy) h += `<div class="state" style="padding:26px 10px"><div class="spinner"></div>${esc(t.busy)}</div>`;
-  else if(t.det) h += trDetHtml(t.det);
-  else if(t.res){
+  if(t.det && !t.busy) return trDetHtml(t.det) + trMsgHtml();
+  const vis = trVisible(), filt = t.filt || {};
+  let h = `<div class="tsearch"><input class="trin" id="trQ" placeholder="🔎 Buscar cerro, parque o lugar…" value="${esc(t.q)}" enterkeyhint="search"><button class="btn" id="trGo" ${t.busy ? "disabled" : ""}>Buscar</button></div>
+    <div class="tfilt"><button class="tf${t.res && t.res.near ? " on" : ""}" id="trNear" ${t.busy ? "disabled" : ""}>📍 Cerca de mí</button>${TR_FILT.map(([k, l]) => `<button class="tf${filt[k] ? " on" : ""}" data-tf="${k}">${l}</button>`).join("")}</div>`;
+  h += t.busy ? `<div class="lmap"><div class="state" style="padding:120px 10px"><div class="spinner"></div>${esc(t.busy)}</div></div>` : trMapHtml();
+  if(!t.busy && t.res){
     const r = t.res;
-    if(r.near) h += `<div class="note" style="margin-top:12px">📍 <b style="color:var(--text)">${r.near === "zona" ? "En la zona del mapa" : "Cerca de tu ubicación"}</b> (hasta 20 km) · toca una ruta en el mapa o en la lista</div>` +
-      (r.peaks && r.peaks.length ? `<div class="note">⛰️ Cerros para subir: ${r.peaks.map((p, i) => `<button class="qchip" data-pk="${i}" style="margin:4px 4px 0 0">${esc(p.name)} <span style="color:var(--muted)">${p.region ? esc(p.region) + " · " : ""}${(p.away / 1000).toFixed(1)} km</span></button>`).join("")}</div>` : "");
-    if(r.place) h += `<div class="note" style="margin-top:12px">📍 <b style="color:var(--text)">${esc(r.place.name)}</b>${r.place.region ? " · " + esc(r.place.region) : ""}</div>`;
-    if(r.places && r.places.length > 1) h += `<div class="note">¿Otro lugar con ese nombre? ${r.places.map((p, i) => p.lat === (r.place && r.place.lat) && p.lon === r.place.lon ? "" :
-      `<button class="qchip" data-pl="${i}" style="margin:4px 4px 0 0">${esc(p.name)} <span style="color:var(--muted)">${esc(p.region)}</span></button>`).join("")}</div>`;
-    h += r.results.map((x, i) => `<div class="trres" data-ri="${i}" role="button" tabindex="0">${trSvg(x.preview, 74, 74)}<div><b>${esc(x.name)}</b>
-      <small>${(x.dist / 1000).toFixed(1)} km · ${x.kind === "cumbre" ? "ruta hasta la cumbre" : x.kind === "sendero" ? "sendero" : "ruta de senderismo"}${x.away != null ? " · a " + (x.away / 1000).toFixed(1) + " km de ti" : ""}${x.loop ? " · circular" : ""}${x.info ? "<br>" + esc(x.info) : ""}</small><div onclick="event.stopPropagation()" style="margin-top:4px">${trGlink(x.start[0], x.start[1], x.name)}</div></div></div>`).join("");
+    h += `<div class="thead" style="margin-top:14px"><b style="font-size:16px">${vis.length} ${vis.length === 1 ? "sendero" : "senderos"}${r.near ? (r.near === "zona" ? " en esta zona" : " cerca") : r.place ? " · " + esc(r.place.name) : ""}</b>${r.places && r.places.length > 1 ? "" : ""}</div>`;
+    if(r.places && r.places.length > 1) h += `<div class="tchips">${r.places.map((p, i) => p.lat === (r.place && r.place.lat) && p.lon === r.place.lon ? "" : `<button class="tchip" data-pl="${i}">${esc(p.name)} · ${esc(p.region)}</button>`).join("")}</div>`;
+    h += `<div class="tcards" id="trCards">${vis.map(({x, i}) => { const col = TR_COLS[i % TR_COLS.length]; return `<div class="tcardx${t.sel === i ? " sel" : ""}" data-ri="${i}" role="button" tabindex="0" style="--c:${col}">
+      <div class="tch"><span class="tnum">${i + 1}</span><div class="tcn"><b>${esc(x.name)}</b><small>${x.away != null ? "a " + (x.away / 1000).toFixed(1) + " km de ti" : x.kind === "cumbre" ? "ruta a la cumbre" : "sendero"}${x.loop ? " · circular" : ""}</small></div></div>
+      ${trSvg(x.preview, 250, 64)}
+      <div class="tcs"><span>📏 <b>${(x.dist / 1000).toFixed(1)} km</b></span><span>${x.kind === "cumbre" ? "⛰️ cumbre" : x.kind === "sendero" ? "🥾 sendero" : "🗺️ ruta"}</span><span class="tgo">Ver ›</span></div></div>`; }).join("") || '<div class="note" style="padding:10px">Ningún sendero cumple esos filtros.</div>'}</div>`;
+    if(r.peaks && r.peaks.length) h += `<div class="tcap" style="margin:14px 0 6px">⛰️ Cerros para subir</div><div class="tchips">${r.peaks.map((p, i) => `<button class="tchip" data-pk="${i}">${esc(p.name)}${p.away != null ? " · " + (p.away / 1000).toFixed(1) + " km" : ""}</button>`).join("")}</div>`;
     if(r.msg) h += `<div class="trerr">${esc(r.msg)}</div>`;
-  }
-  if(!t.busy && !t.det) h += `<label class="ghost" style="display:block;text-align:center">📂 Subir un GPX (Wikiloc, AllTrails…)<input type="file" id="trGpx" accept=".gpx,application/gpx+xml" hidden></label>`;
+  }else if(!t.busy) h += `<div class="note" style="margin-top:12px">Gratis con OpenStreetMap. Toca 📍 para ver los senderos cerca de ti o mueve el mapa y busca en esa zona.</div>`;
+  if(!t.busy) h += `<label class="ghost" style="display:block;text-align:center">📂 Subir un GPX (Wikiloc, AllTrails…)<input type="file" id="trGpx" accept=".gpx,application/gpx+xml" hidden></label>`;
   return h + trMsgHtml();
 }
 function trBindTrail(){
-  const t = tr.trail;
-  $("trQ").oninput = e => t.q = e.target.value;
-  $("trQ").onkeydown = e => { if(e.key === "Enter") trSearch(); };
-  $("trGo").onclick = () => trSearch();
+  const t = tr.trail, body = $("trBody");
+  if($("trQ")){ $("trQ").oninput = e => t.q = e.target.value; $("trQ").onkeydown = e => { if(e.key === "Enter") trSearch(); }; }
+  if($("trGo")) $("trGo").onclick = () => trSearch();
   if($("trNear")) $("trNear").onclick = trNearby;
-  $("trBody").querySelectorAll("[data-pk]").forEach(b => b.onclick = () => trSearch(t.res.peaks[+b.dataset.pk]));
-  $("trBody").querySelectorAll("[data-pl]").forEach(b => b.onclick = () => trSearch(t.res.places[+b.dataset.pl]));
-  $("trBody").querySelectorAll("[data-ri]").forEach(b => {
-    b.onclick = () => trDetail(t.res.results[+b.dataset.ri]);
-    b.onkeydown = e => { if(e.key === "Enter") b.click(); };
+  body.querySelectorAll("[data-tf]").forEach(b => b.onclick = () => { t.filt = t.filt || {}; t.filt[b.dataset.tf] = !t.filt[b.dataset.tf]; trRender(); });
+  body.querySelectorAll("[data-pk]").forEach(b => b.onclick = () => trSearch(t.res.peaks[+b.dataset.pk]));
+  body.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => trSearch(t.res.places[+b.dataset.pl]));
+  body.querySelectorAll("[data-ri]").forEach(b => {
+    // primer toque: resalta la ruta en el mapa; segundo toque (o "Ver"): abre el detalle
+    b.onclick = e => { const i = +b.dataset.ri; if(t.sel === i || e.target.closest(".tgo")) trDetail(t.res.results[i]); else trSelect(i, false); };
+    b.onkeydown = e => { if(e.key === "Enter") trDetail(t.res.results[+b.dataset.ri]); };
   });
   if($("trBack")) $("trBack").onclick = () => { t.det = null; tr.msg = null; trRender(); };
   if($("trSendC")) $("trSendC").onclick = trSendCourse;
   if($("trDl")) $("trDl").onclick = () => trGpxDownload(t.det);
   if($("trGpx")) $("trGpx").onchange = e => trGpxUpload(e.target.files[0]);
+  trBindProfile();
 }
+
 async function trNearby(){
   const t = tr.trail;
   if(!navigator.geolocation){ tr.msg = {ok: false, html: "Este navegador no permite ver tu ubicación."}; return trRender(); }
@@ -1480,13 +1671,33 @@ const trNav = (lat, lon, name) => {
 };
 const trGlink = (lat, lon, name) => trNav(lat, lon, name).map(([t, u], i) => `<a class="pbtn" href="${u}" target="_blank" rel="noopener">${i ? "" : "🚗 "}${t}</a>`).join(" ");
 const TR_COLS = ["#e11d48", "#7c3aed", "#0891b2", "#ea580c", "#16a34a", "#db2777", "#2563eb", "#ca8a04"];
+/* ---------- mapa (Leaflet): capas Topo / Satélite / Oscuro, gratis y sin clave ---------- */
+const TR_LAYERS = {
+  topo: ["Topo", "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {maxZoom: 17, subdomains: "abc", attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OSM</a> · OpenTopoMap'}],
+  sat: ["Satélite", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom: 18, attribution: "© Esri, Maxar"}],
+  dark: ["Oscuro", "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {maxZoom: 19, subdomains: "abcd", attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OSM</a> · CARTO'}]
+};
+let trHoverMk = null, trLines = [];
 function trPop(x, i){
-  return `<b>${esc(x.name)}</b><br><span style="color:#555">${(x.dist / 1000).toFixed(1)} km${x.away != null ? " · a " + (x.away / 1000).toFixed(1) + " km de ti" : ""}</span>
-    <div style="margin-top:6px"><button class="pbtn" data-rim="${i}">Ver detalle</button> ${trGlink(x.start[0], x.start[1], x.name)}</div>`;
+  return `<b>${esc(x.name)}</b><br><span style="color:#9aa6bd">${(x.dist / 1000).toFixed(1)} km${x.away != null ? " · a " + (x.away / 1000).toFixed(1) + " km de ti" : ""}</span>
+    <div style="margin-top:8px"><button class="pbtn" data-rim="${i}">Ver detalle</button></div>`;
 }
 function trMapHtml(){
-  return `<div class="lmap"><div id="trLMap"></div>
-    ${tr.trail.det ? "" : '<button class="lbtn" id="trArea">🔎 Buscar senderos en esta zona</button><button class="lbtn2" id="trLoc" title="Senderos cerca de mí" aria-label="Senderos cerca de mí">📍</button>'}</div>`;
+  const lay = localStorage.getItem("nt_maplayer") || "topo", det = tr.trail.det;
+  return `<div class="lmap${det ? " det" : ""}"><div id="trLMap"></div>
+    <div class="tlayers">${Object.keys(TR_LAYERS).map(k => `<button data-lay="${k}" class="${k === lay ? "on" : ""}">${TR_LAYERS[k][0]}</button>`).join("")}</div>
+    ${det ? "" : '<button class="tglass tarea" id="trArea">↻ Buscar en esta zona</button><button class="tglass tloc" id="trLoc" title="Senderos cerca de mí" aria-label="Senderos cerca de mí">◎</button>'}</div>`;
+}
+const trPin = (L, n, col, big) => L.divIcon({className: "tpin", iconSize: [big ? 34 : 28, big ? 34 : 28], iconAnchor: [big ? 17 : 14, big ? 34 : 28], popupAnchor: [0, -30],
+  html: `<div class="tpinb${big ? " big" : ""}" style="--c:${col}"><b>${n}</b></div>`});
+function trSelect(i, fromMap){
+  const t = tr.trail; t.sel = i;
+  trLines.forEach(o => { const on = o.i === i; o.line.setStyle({opacity: t.sel == null || on ? 1 : .35, weight: on ? 6 : 4}); o.casing.setStyle({opacity: t.sel == null || on ? .8 : .25}); if(on){ o.line.bringToFront(); } o.mk.setIcon(trPin(window.L, o.i + 1, o.col, on)); });
+  const o = trLines.find(o => o.i === i);
+  if(o && trMapObj && !fromMap) trMapObj.flyToBounds(o.line.getBounds(), {padding: [40, 40], maxZoom: 15, duration: .6});
+  document.querySelectorAll("#trCards .tcardx").forEach(c => c.classList.toggle("sel", +c.dataset.ri === i));
+  const card = document.querySelector(`#trCards [data-ri="${i}"]`);
+  if(card && fromMap) card.scrollIntoView({behavior: "smooth", inline: "center", block: "nearest"});
 }
 async function trMapInit(){
   const el = $("trLMap");
@@ -1500,47 +1711,64 @@ async function trMapInit(){
   }
   if(!document.body.contains(el)) return;
   if(trMapObj){ trMapObj.remove(); trMapObj = null; }
-  const map = L.map(el, {zoomControl: true, tap: true});
-  trMapObj = map;
-  L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {maxZoom: 17, subdomains: "abc",
-    attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · OpenTopoMap'}).addTo(map);
+  const map = L.map(el, {zoomControl: false, tap: true, attributionControl: true});
+  trMapObj = map; trLines = []; trHoverMk = null;
+  L.control.zoom({position: "bottomright"}).addTo(map);
+  let lay = localStorage.getItem("nt_maplayer") || "topo"; if(!TR_LAYERS[lay]) lay = "topo";
+  let tile = L.tileLayer(TR_LAYERS[lay][1], TR_LAYERS[lay][2]).addTo(map);
+  el.parentNode.querySelectorAll("[data-lay]").forEach(b => b.onclick = () => {
+    lay = b.dataset.lay; localStorage.setItem("nt_maplayer", lay);
+    map.removeLayer(tile); tile = L.tileLayer(TR_LAYERS[lay][1], TR_LAYERS[lay][2]).addTo(map);
+    el.parentNode.querySelectorAll("[data-lay]").forEach(x => x.classList.toggle("on", x === b));
+  });
   const pts = [];
   if(t.me){
-    L.circleMarker([t.me.lat, t.me.lon], {radius: 8, color: "#fff", weight: 3, fillColor: "#3b82f6", fillOpacity: 1}).addTo(map).bindTooltip("Estás aquí");
+    L.marker([t.me.lat, t.me.lon], {icon: L.divIcon({className: "tme", iconSize: [18, 18], html: "<i></i>"}), interactive: false}).addTo(map);
     if(!det) pts.push([t.me.lat, t.me.lon]);
   }
   if(det){
-    const line = det.pts.map(p => [p[0], p[1]]);
-    L.polyline(line, {color: "#fff", weight: 8, opacity: .85}).addTo(map);
-    L.polyline(line, {color: "#e11d48", weight: 4}).addTo(map);
+    const line = det.pts.map(p => [p[0], p[1]]), ele = det.pts.map(p => p[2]);
+    L.polyline(line, {color: "#fff", weight: 10, opacity: .85}).addTo(map);
+    if(ele.every(v => v != null)){
+      // la ruta se pinta de verde (abajo) a rojo (arriba)
+      const lo = Math.min(...ele), hi = Math.max(...ele), sp = (hi - lo) || 1;
+      const col = f => f < .5 ? `hsl(${142 - f * 2 * 97},76%,52%)` : `hsl(${45 - (f - .5) * 2 * 45},90%,56%)`;
+      for(let i = 1; i < line.length; i++) L.polyline([line[i-1], line[i]], {color: col(((ele[i-1] + ele[i]) / 2 - lo) / sp), weight: 6, lineCap: "round"}).addTo(map);
+    }else L.polyline(line, {color: "#5eead4", weight: 6}).addTo(map);
     const a = line[0], b = line[line.length - 1];
-    L.circleMarker(b, {radius: 7, color: "#fff", weight: 3, fillColor: "#dc2626", fillOpacity: 1}).addTo(map).bindTooltip("Fin");
-    L.circleMarker(a, {radius: 7, color: "#fff", weight: 3, fillColor: "#16a34a", fillOpacity: 1}).addTo(map)
-      .bindPopup(`<b>Inicio</b><div style="margin-top:6px">${trGlink(a[0], a[1], det.name)}</div>`);
-    map.fitBounds(line, {padding: [24, 24]});
+    L.marker(b, {icon: L.divIcon({className: "tend", iconSize: [18, 18], html: "<i></i>"})}).addTo(map).bindTooltip(det.kind === "cumbre" ? "Cumbre" : "Fin");
+    L.marker(a, {icon: L.divIcon({className: "tstart", iconSize: [18, 18], html: "<i></i>"})}).addTo(map).bindTooltip("Inicio");
+    trHoverMk = L.marker(a, {icon: L.divIcon({className: "thov", iconSize: [16, 16], html: "<i></i>"}), interactive: false});
+    map.fitBounds(line, {padding: [30, 30]});
   }else{
     const r = t.res;
     if(r){
+      const vis = new Set(trVisible().map(v => v.i));
       (r.results || []).forEach((x, i) => {
+        if(!vis.has(i)) return;
         const col = TR_COLS[i % TR_COLS.length];
-        L.polyline(x.preview, {color: "#fff", weight: 7, opacity: .7}).addTo(map);
-        L.polyline(x.preview, {color: col, weight: 4}).addTo(map).bindPopup(trPop(x, i));
-        L.circleMarker(x.start, {radius: 6, color: "#fff", weight: 2, fillColor: col, fillOpacity: 1}).addTo(map).bindPopup(trPop(x, i));
+        const casing = L.polyline(x.preview, {color: "#fff", weight: 8, opacity: .8}).addTo(map);
+        const line = L.polyline(x.preview, {color: col, weight: 4, lineCap: "round"}).addTo(map).bindPopup(trPop(x, i));
+        const mk = L.marker(x.start, {icon: trPin(L, i + 1, col, false)}).addTo(map).bindPopup(trPop(x, i));
+        [line, mk].forEach(o => o.on("click", () => trSelect(i, true)));
+        trLines.push({i, col, line, casing, mk});
         pts.push(...x.preview);
       });
       (r.peaks || []).forEach((p, i) => {
-        L.marker([p.lat, p.lon], {icon: L.divIcon({className: "pkic", html: "⛰️", iconSize: [24, 24], iconAnchor: [12, 12]})}).addTo(map)
-          .bindPopup(`<b>${esc(p.name)}</b>${p.region ? "<br>" + esc(p.region) : ""}<div style="margin-top:6px"><button class="pbtn" data-pkm="${i}">Ruta a la cumbre</button> ${trGlink(p.lat, p.lon, p.name)}</div>`);
+        L.marker([p.lat, p.lon], {icon: L.divIcon({className: "pkic", html: `⛰️<span>${esc(p.name)}</span>`, iconSize: [24, 24], iconAnchor: [12, 12]})}).addTo(map)
+          .bindPopup(`<b>${esc(p.name)}</b>${p.region ? "<br>" + esc(p.region) : ""}<div style="margin-top:8px"><button class="pbtn" data-pkm="${i}">Ruta a la cumbre</button></div><div class="navrow">${trGlink(p.lat, p.lon, p.name)}</div>`);
         pts.push([p.lat, p.lon]);
       });
       if(r.place) pts.push([r.place.lat, r.place.lon]);
     }
-    // conservar el encuadre si ya se vio este resultado; si es nuevo, encuadrar todo
     if(t.view && t.fitted === r) map.setView(t.view, t.zoom);
-    else if(pts.length > 1) map.fitBounds(pts, {padding: [26, 26], maxZoom: 15});
+    else if(pts.length > 1) map.fitBounds(pts, {padding: [30, 30], maxZoom: 15});
     else map.setView(pts[0] || t.view || [-33.45, -70.6], pts.length ? 13 : (t.zoom || 10));
     t.fitted = r;
+    if(t.sel != null && trLines.some(o => o.i === t.sel)) trSelect(t.sel, true);
     map.on("moveend", () => { const c = map.getCenter(); t.view = [c.lat, c.lng]; t.zoom = map.getZoom(); });
+    // nombres de cerros solo al acercarse (lejos se amontonan)
+    const zf = () => el.classList.toggle("zfar", map.getZoom() < 13); map.on("zoomend", zf); zf();
   }
   map.on("popupopen", e => {
     const n = e.popup.getElement();

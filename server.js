@@ -511,6 +511,20 @@ function workoutPlan(body, cb) {
   });
 }
 
+// progreso de fuerza: el kilo más alto de cada ejercicio por día, según las rutinas enviadas al reloj
+function strengthHistory() {
+  const w = (state.profiles.p1 && state.profiles.p1.workouts) || [], out = {};
+  w.forEach(x => (x.items || []).forEach(e => {
+    const kg = Number(e.kg); if (!(kg > 0)) return;
+    const o = out[e.id] = out[e.id] || { id: e.id, label: (trainer.CATALOG[e.id] && trainer.CATALOG[e.id].label) || e.label || e.id, pts: {} };
+    const prev = o.pts[x.date];
+    if (!prev || kg > prev[1]) o.pts[x.date] = [x.date, kg, Number(e.reps) || null];
+  }));
+  const lifts = Object.values(out).map(o => ({ id: o.id, label: o.label, pts: Object.values(o.pts).sort((a, b) => a[0] < b[0] ? -1 : 1) }))
+    .filter(o => o.pts.length).sort((a, b) => b.pts.length - a.pts.length);
+  return { lifts };
+}
+
 function workoutSend(body, cb) {
   const day = trainer.DAYS.includes(body.day) || body.day === "custom" ? body.day : "push";
   const list = trainer.clean(body.ejercicios);
@@ -677,6 +691,7 @@ const server = http.createServer((req, res) => {
     const reply = (err, ok) => err ? sendJSON(res, err.status || 500, { error: err.error, code: err.code || null }) : sendJSON(res, 200, ok);
     if (p === "/api/workout/plan" && req.method === "POST") return readBody(req, res, 32 * 1024, b => workoutPlan(b, reply));
     if (p === "/api/workout/send" && req.method === "POST") return readBody(req, res, 64 * 1024, b => workoutSend(b, reply));
+    if (p === "/api/strength" && req.method === "GET") return reply(null, strengthHistory());
     if (p === "/api/garmin-write" && req.method === "GET") return reply(null, { enabled: garminwrite.enabled() });
     if (p === "/api/trails" && req.method === "GET") {
       const lat = url.searchParams.get("lat"), lon = url.searchParams.get("lon");
