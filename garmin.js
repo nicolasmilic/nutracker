@@ -113,7 +113,7 @@ function strain(mod, vig) {
 /* ---------- armado del día ---------- */
 async function getDay(date) {
   const from = addDays(date, -(HIST_DAYS - 1));
-  const [summary, sleep, hrv, hrvRange, bb, hr, ds, sleepSum, acts, zones] = await Promise.all([
+  const [summary, sleep, hrv, hrvRange, bb, hr, ds, sleepSum, acts, zones, wts] = await Promise.all([
     safe(`/usersummary-service/usersummary/daily?calendarDate=${date}`),
     safe(`/sleep-service/sleep/dailySleep?date=${date}`),
     safe(`/hrv-service/hrv/${date}`),
@@ -123,7 +123,8 @@ async function getDay(date) {
     ranged((a, b) => `/usersummary-service/v2/dailysummaries?startDate=${a}&endDate=${b}`, from, date, mergeDs),
     ranged((a, b) => `/sleep-service/sleep/dailySleepSummariesByDate?startDate=${a}&endDate=${b}`, from, date, mergeArr),
     safe(`/activitylist-service/activities/search/activities?start=0&limit=60`),
-    safe(`/biometric-service/heartRateZones/v2`)
+    safe(`/biometric-service/heartRateZones/v2`),
+    safe(`/weight-service/weight/dateRange?startDate=${from}&endDate=${date}`)
   ]);
   if (!summary && !sleep && !ds) throw new Error("Garmin no devolvió datos para esa fecha.");
 
@@ -229,7 +230,9 @@ async function getDay(date) {
     sets: a.activeSets, reps: a.totalReps,
     elevation: a.elevationGain,
     zones: [1, 2, 3, 4, 5].map(i => a["hrTimeInZone_" + i] || 0),
-    bbImpact: a.differenceBodyBattery
+    bbImpact: a.differenceBodyBattery,
+    lat: a.startLatitude != null ? Math.round(a.startLatitude * 1e5) / 1e5 : null,
+    lon: a.startLongitude != null ? Math.round(a.startLongitude * 1e5) / 1e5 : null
   }));
 
   return {
@@ -258,6 +261,13 @@ async function getDay(date) {
       sedentarySeconds: sm.sedentarySeconds, activeSeconds: sm.activeSeconds
     },
     trend: days,
+    // peso (si lo registras en Garmin: balanza Index o a mano), en kg
+    weights: (() => {
+      const L = (wts && (wts.dateWeightList || (wts.dailyWeightSummaries || []).map(x => Object.assign({ calendarDate: x.summaryDate }, x.latestWeight || {})))) || [];
+      const by = {};
+      L.forEach(x => { const d = x.calendarDate || (x.date ? new Date(x.date).toISOString().slice(0, 10) : null), w = Number(x.weight); if (d && w > 0) by[d] = Math.round((w > 1000 ? w / 1000 : w) * 10) / 10; });
+      return Object.keys(by).sort().map(d => [d, by[d]]);
+    })(),
     hrZones: z ? [z.zone1Floor, z.zone2Floor, z.zone3Floor, z.zone4Floor, z.zone5Floor, z.maxHeartRateUsed] : null,
     activities
   };
@@ -280,4 +290,4 @@ async function getEnergy(date) {
   };
 }
 
-module.exports = { enabled, getDay, getEnergy };
+module.exports = { enabled, getDay, getEnergy, raw: get };

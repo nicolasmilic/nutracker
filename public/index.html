@@ -696,6 +696,13 @@ try{ if(localStorage.getItem("nt_pid") === "p1" && localStorage.getItem("nt_pane
   .porc button.on{background:rgba(94,234,212,.16); border-color:rgba(94,234,212,.45); color:#5eead4;}
   .toast{bottom:calc(92px + env(safe-area-inset-bottom)) !important; border:1px solid rgba(94,234,212,.3); background:rgba(20,26,40,.96);}
   .toast::before{content:"✓"; width:22px; height:22px; flex-shrink:0; border-radius:50%; background:#5eead4; color:#04111a; font-weight:900; font-size:12px; display:flex; align-items:center; justify-content:center;}
+  /* ===== Comida v3: código de barras y carta ===== */
+  .minibtns{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:-12px 0 20px;}
+  .minibtns .btn{margin:0; height:46px; font-size:13px; padding:0 8px;} .minibtns small{font-weight:600; color:var(--muted); font-size:11px;}
+  .scanbox{position:relative; border-radius:20px; overflow:hidden; background:#000; aspect-ratio:4/3;}
+  .scanbox video{width:100%; height:100%; object-fit:cover; display:block;}
+  .scanline{position:absolute; left:10%; right:10%; top:50%; height:2px; background:#5eead4; box-shadow:0 0 12px #5eead4; animation:scanl 1.6s ease-in-out infinite alternate;}
+  @keyframes scanl{from{transform:translateY(-60px);} to{transform:translateY(60px);}}
   /* ===== barra inferior (compartida con el panel) ===== */
   .tabbar{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom)); width:min(460px, calc(100% - 24px)); height:64px; border-radius:24px; background:rgba(14,18,28,.92); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.08); display:flex; align-items:center; justify-content:space-around; z-index:40; box-shadow:0 10px 40px rgba(0,0,0,.5);}
   .tabbar a, .tabbar button{background:none; border:none; color:#7c8aa5; font:600 10px/1 var(--font); display:flex; flex-direction:column; align-items:center; gap:4px; text-decoration:none; cursor:pointer; min-width:56px; padding:6px 0; -webkit-tap-highlight-color:transparent;}
@@ -794,7 +801,9 @@ try{ if(localStorage.getItem("nt_pid") === "p1" && localStorage.getItem("nt_pane
   <button class="btn btn-ghost" id="btnManual">✏️ Manual</button>
 </div>
 <button class="btn btn-ghost" id="btnChat" style="width:100%;margin:-8px 0 20px">🥗 Nutricionista IA · registra o pide ideas</button>
+<div class="minibtns"><button class="btn btn-ghost" id="btnBarcode">▥ Código de barras</button><button class="btn btn-ghost" id="btnMenu">📋 ¿Qué pido? <small>foto de la carta</small></button></div>
 <input type="file" id="fileInput" accept="image/*" hidden>
+<input type="file" id="menuInput" accept="image/*" hidden>
 </div>
 
 <div class="colB">
@@ -848,6 +857,16 @@ try{ if(localStorage.getItem("nt_pid") === "p1" && localStorage.getItem("nt_pane
 </div>
 
 <!-- ===== Modal: manual ===== -->
+<div class="overlay" id="ovScan">
+  <div class="sheet">
+    <button class="closex" data-close="ovScan">✕</button>
+    <h2>Código de barras</h2>
+    <div class="scanbox" id="scanBox"><video id="scanVideo" playsinline muted></video><i class="scanline"></i></div>
+    <div class="note" id="scanMsg" style="margin:8px 0">Apunta la cámara al código del envase.</div>
+    <div class="row2"><input id="scanCode" inputmode="numeric" placeholder="o escribe el número (EAN)"><button class="btn btn-primary" id="scanGo" style="margin:0">Buscar</button></div>
+    <div class="note" style="margin-top:10px">Datos de Open Food Facts, una base abierta de productos.</div>
+  </div>
+</div>
 <div class="overlay" id="ovManual">
   <div class="sheet">
     <button class="closex" data-close="ovManual">✕</button>
@@ -1272,10 +1291,12 @@ function renderFreq(){
     else map[k] = {n: 1, e, d};
   }));
   // primero lo que más repites; a igualdad, lo más reciente
-  freqList = Object.values(map).sort((a,b) => b.n - a.n || (a.d < b.d ? 1 : -1)).slice(0, 8).map(x => x.e);
+  const hr = new Date().getHours(), near = e => { const h = Number(String(e.time || "").split(":")[0]); return Number.isFinite(h) && Math.abs(h - hr) <= 2 ? 1 : 0; };
+  Object.keys(log).sort().reverse().slice(0, 60).forEach(d => (log[d] || []).forEach(e => { const k = String(e.name || "").trim().toLowerCase(); if(map[k]) map[k].h = (map[k].h || 0) + near(e); }));
+  freqList = Object.values(map).sort((a,b) => (b.h || 0) * 2 + b.n - ((a.h || 0) * 2 + a.n) || (a.d < b.d ? 1 : -1)).slice(0, 8).map(x => x.e);
   const box = $("freqBox");
   if(!freqList.length){ box.innerHTML = ""; return; }
-  box.innerHTML = '<div class="section-title">Repetir una comida</div><div class="freq">' + freqList.map((e, i) =>
+  box.innerHTML = '<div class="section-title">Repetir una comida <small style="text-transform:none;letter-spacing:0;font-weight:600">· lo de esta hora primero</small></div><div class="freq">' + freqList.map((e, i) =>
     `<button class="fq" data-i="${i}" title="Agregar ${attr(e.name)} (${Math.round(e.kcal)} kcal)">
       ${e.img ? `<img src="${e.img}" alt="">` : `<span class="ph">🍽️</span>`}<span>${esc(e.name)}</span><b>${Math.round(e.kcal)}</b>
     </button>`).join("") + "</div>";
@@ -1611,6 +1632,63 @@ $("importFile").addEventListener("change", e => {
 /* ================= manual ================= */
 let editing = null; // entrada existente que se está corrigiendo
 function nowTime(){ return new Date().toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}); } // siempre 24 h ("17:59")
+/* ================= foto de la carta → la nutricionista elige ================= */
+$("btnMenu").onclick = () => {
+  if(!MOCK && !state.hasKey){ toast("Primero configura tu API key"); $("btnSettings").click(); return; }
+  $("menuInput").value = ""; $("menuInput").click();
+};
+$("menuInput").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0]; if(!file) return;
+  const {big} = await resizeImage(file);
+  $("btnChat").click();
+  setTimeout(() => sendChat(big), 150);
+});
+
+/* ================= código de barras ================= */
+let scanStream = null, scanTimer = null;
+function scanStop(){ clearInterval(scanTimer); scanTimer = null; if(scanStream){ scanStream.getTracks().forEach(t => t.stop()); scanStream = null; } }
+async function scanLookup(code){
+  code = String(code || "").replace(/\D/g, "");
+  if(code.length < 8){ $("scanMsg").textContent = "Escribe el número completo del código (8 a 14 dígitos)."; return; }
+  scanStop(); $("scanMsg").textContent = "Buscando " + code + "…";
+  try{
+    const r = await fetch("/api/barcode?code=" + code, {headers: pinHeaders()});
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(j.error || "Error " + r.status);
+    close("ovScan");
+    const g = j.serving ? j.serving.g : 100, f = g / 100, P = j.per100;
+    $("btnManual").click();
+    $("mName").value = (j.brand && !j.name.toLowerCase().includes(j.brand.toLowerCase()) ? j.brand + " " : "") + j.name + " (" + (j.serving ? (j.serving.label || g + " g") : "100 g") + ")";
+    const base = {kcal: P.kcal * f, prot: P.prot * f, carb: P.carb * f, fat: P.fat * f};
+    const fill = k => { $("mKcal").value = Math.round(base.kcal * k); $("mProt").value = Math.round(base.prot * k); $("mCarb").value = Math.round(base.carb * k); $("mFat").value = Math.round(base.fat * k); };
+    fill(1);
+    $("mPorc").style.display = "";
+    $("mPorc").querySelectorAll("button").forEach(b => {
+      b.classList.toggle("on", b.dataset.pf === "1");
+      b.onclick = () => { fill(Number(b.dataset.pf)); $("mPorc").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+    });
+  }catch(err){ $("scanMsg").textContent = "⚠️ " + (err.message || err); }
+}
+$("btnBarcode").onclick = async () => {
+  $("scanCode").value = ""; $("scanMsg").textContent = "Apunta la cámara al código del envase.";
+  open("ovScan");
+  const ok = "BarcodeDetector" in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+  $("scanBox").style.display = ok ? "" : "none";
+  if(!ok){ $("scanMsg").textContent = "Este navegador no lee códigos con la cámara: escribe el número que aparece bajo las barras."; return; }
+  try{
+    const det = new BarcodeDetector({formats: ["ean_13", "ean_8", "upc_a", "upc_e"]});
+    scanStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}});
+    const v = $("scanVideo"); v.srcObject = scanStream; await v.play();
+    scanTimer = setInterval(async () => {
+      try{ const c = await det.detect(v); if(c && c[0] && c[0].rawValue){ navigator.vibrate && navigator.vibrate(60); scanLookup(c[0].rawValue); } }catch(e){}
+    }, 350);
+  }catch(e){ $("scanBox").style.display = "none"; $("scanMsg").textContent = "No pude abrir la cámara. Escribe el número del código."; }
+};
+$("scanGo").onclick = () => scanLookup($("scanCode").value);
+$("scanCode").addEventListener("keydown", e => { if(e.key === "Enter") scanLookup($("scanCode").value); });
+document.querySelectorAll('[data-close="ovScan"]').forEach(b => b.addEventListener("click", scanStop));
+$("ovScan").addEventListener("click", e => { if(e.target.id === "ovScan") scanStop(); });
+
 $("btnManual").onclick = () => {
   $("mPorc").style.display = "none";
   editing = null;
@@ -2051,8 +2129,9 @@ function chatStats(){
   };
 }
 
-async function sendChat(){
-  const inp = $("chatInput"), text = inp.value.trim();
+async function sendChat(img){
+  if(img && img.type) img = null; // llamado como manejador de un evento
+  const inp = $("chatInput"), text = inp.value.trim() || (img ? "📋 ¿Qué me pido de esta carta?" : "");
   if(!text || chatBusy) return;
   if(!MOCK && !state.hasKey){ toast("Primero configura tu API key"); $("btnSettings").click(); return; }
   stopMic();
@@ -2076,7 +2155,8 @@ async function sendChat(){
           body: JSON.stringify({
             messages: chatMsgs.map(m => ({role: m.role === "user" ? "user" : "ai", text: m.text})),
             today: getEntries(viewDate).map(e => ({name: e.name, kcal: e.kcal})),
-            stats: chatStats(), pid, date: viewDate
+            stats: chatStats(), pid, date: viewDate,
+            image: img ? img.base64 : undefined, mediaType: img ? img.mediaType : undefined
           })
         });
       }catch(e){ throw new Error(e && e.name === "TimeoutError" ? "La IA está tardando demasiado. Intenta de nuevo en un momento." : "Sin conexión con el servidor. Puedes agregar la comida en modo ✏️ Manual."); }

@@ -3,8 +3,8 @@
  * haya red) y se actualiza en segundo plano; si llegÃ³ una versiÃ³n nueva de la
  * pÃ¡gina, avisa a las pestaÃ±as abiertas. Los datos tienen su propia cachÃ© en
  * localStorage y /api siempre va a la red. */
-const CACHE = "atlas-v7";
-const SHELL = ["/", "/garmin.html", "/manifest.webmanifest", "/icon.svg", "/apple-touch-icon.png"];
+const CACHE = "atlas-v10";
+const SHELL = ["/", "/garmin.html", "/garmin.css", "/js/panel.js", "/js/trainer.js", "/manifest.webmanifest", "/icon.svg", "/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -42,5 +42,22 @@ self.addEventListener("fetch", e => {
     if (!cached) return fresh;          // primera vez: esperar a la red
     e.waitUntil(fresh.catch(() => {})); // ya hay copia: responder ya y refrescar por detrÃ¡s
     return cached;
+  }));
+});
+
+/* resumen de la mañana (Web Push) */
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "ATLAS", {
+    body: d.body || "", icon: "/apple-touch-icon.png", badge: "/icon.svg", tag: d.tag || "atlas", data: { url: d.url || "/garmin.html" }
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/garmin.html";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    const w = list.find(c => new URL(c.url).pathname === url);
+    return w ? w.focus() : self.clients.openWindow(url);
   }));
 });
