@@ -73,7 +73,7 @@ Object.keys(RAW).forEach(id => {
 const TEMPLATES = {
   push: { name: "Push", items: [["banca", 3, 6, 180, "5-8"], ["inclinado", 3, 8, 150, "8-10"], ["militar", 3, 8, 150, "6-10"], ["aperturas", 3, 12, 90, "10-15"],
     ["laterales", 4, 15, 60, "12-20"], ["triceps_ovh", 3, 10, 90, "8-12"], ["triceps_trn", 3, 12, 60, "10-15"],
-    ["elev_cruzadas", 3, 20, 45, "15-20"], ["giro_ruso", 3, 20, 45, "15-20"], ["toques_talon", 3, 20, 45, "15-20"]] },
+    ["elev_cruzadas", 3, 20, 45, "15-20"], ["crunch_polea", 3, 12, 60, "10-15"], ["toques_talon", 3, 20, 45, "15-20"]] },
   pull: { name: "Pull", items: [["dominadas", 3, 8, 180, "6-10"], ["remo_polea", 3, 10, 150, "8-12"], ["jalon", 3, 10, 120, "8-12"], ["remo_mancu", 3, 10, 120, "8-12"],
     ["face_pull", 3, 15, 60, "12-20"], ["pajaros", 4, 15, 60, "12-20"], ["laterales_p", 3, 15, 60, "12-20"], ["curl_mancu", 3, 12, 75, "8-15"], ["curl_martillo", 3, 10, 75, "8-12"], ["gemelos", 3, 15, 60, "12-20"]] },
   legs: { name: "Pierna", items: [["sentadilla", 3, 6, 180, "5-8"], ["prensa", 3, 10, 120, "8-12"], ["peso_muerto_r", 3, 8, 150, "6-10"], ["extension", 3, 12, 90, "10-15"], ["curl_femoral", 4, 12, 90, "10-15"],
