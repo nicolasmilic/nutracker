@@ -187,7 +187,7 @@ function getJson(url) {
     req.on("error", reject); req.setTimeout(10000, () => req.destroy(new Error("tiempo agotado")));
   });
 }
-const COUNTRY_EN = { japon: "JP", corea: "KR", china: "CN", "hong kong": "HK", macao: "MO", vietnam: "VN", indonesia: "ID", "sri lanka": "LK", india: "IN", nepal: "NP", uzbekistan: "UZ", georgia: "GE", armenia: "AM", turquia: "TR", alemania: "DE" };
+const COUNTRY_EN = { brasil: "BR", chile: "CL", japon: "JP", corea: "KR", china: "CN", "hong kong": "HK", macao: "MO", vietnam: "VN", indonesia: "ID", "sri lanka": "LK", india: "IN", nepal: "NP", uzbekistan: "UZ", georgia: "GE", armenia: "AM", turquia: "TR", alemania: "DE" };
 const ccOf = country => { const c = norm(country); const k = Object.keys(COUNTRY_EN).find(k => c.includes(k)); return k ? COUNTRY_EN[k] : ""; };
 /* "Tokio (Okubo)" → "Tokio"; "Goreme - Istambul - Munich - Erlangen" → "Erlangen"; "Crucero Ha Long (Venezia)" → "Ha Long" */
 function placeName(city) {
@@ -198,7 +198,8 @@ function placeName(city) {
 /* nombres que el buscador no entiende en español o que se repiten en otros lugares: [búsqueda, región] */
 const ALIAS = { samarcanda: ["Samarkand"], bujara: ["Bukhara"], jiva: ["Khiva"], katmandu: ["Kathmandu"], erevan: ["Yerevan"], pingyao: ["Pingyao", "Shanxi"], "ha long": ["Ha Long"], goreme: ["Göreme"] };
 /* lugares que el buscador no tiene */
-const FIXED = { "kuta lombok": { lat: -8.8955, lon: 116.2834, tz: "Asia/Makassar", cc: "ID", name: "Kuta (Lombok)" } };
+const FIXED = { "kuta lombok": { lat: -8.8955, lon: 116.2834, tz: "Asia/Makassar", cc: "ID", name: "Kuta (Lombok)" },
+  pipa: { lat: -6.2289, lon: -35.0471, tz: "America/Fortaleza", cc: "BR", name: "Praia da Pipa" } };
 async function geocode(days, cache) {
   cache = cache || {};
   let prev = null;

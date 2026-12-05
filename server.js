@@ -679,7 +679,7 @@ async function morningMsg(date) {
   const plan = ex && ex.plan ? "Hoy: " + ex.plan.title + "." : "";
   const food = "Meta " + f.goal.toLocaleString("es-CL") + " kcal" + (f.gprot ? " y " + f.gprot + " g de proteína" : "") + ".";
   const r = g && g.recovery && g.recovery.score;
-  const td = tripLib.todayOf(tripState), tl = td ? tripMorning(td) : "";
+  const td = tripLib.todayOf(myTrip()), tl = td ? tripMorning(td) : "";
   return { title: (r == null ? "☀️" : r >= 67 ? "🟢" : r >= 34 ? "🟡" : "🔴") + " Buenos días, " + ((state.profiles[PID()] || {}).name || PEOPLE[PID()] || ""), body: [tl, bits.join(" · ") + (bits.length ? "." : ""), plan, food].filter(Boolean).join(" "), url: td ? "/viaje.html" : "/garmin.html", tag: "atlas-morning" };
 }
 async function pushAll(msg, only) {
@@ -755,10 +755,18 @@ function saveTrip() {
     else { fs.writeFileSync(TRIP_FILE + ".tmp", body); fs.renameSync(TRIP_FILE + ".tmp", TRIP_FILE); }
   }, 200);
 }
+/* el viaje como lo ve el perfil actual: el itinerario común + sus días extra + sus recordatorios */
+const mineOnly = x => !x.who || x.who === PID();
+function myTrip() {
+  if (!tripState || !tripState.days) return tripState;
+  const ex = (tripState.extra || []).filter(mineOnly).map(d => Object.assign({}, d, { extra: true, n: null }));
+  const days = ex.length ? tripState.days.concat(ex).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0) : tripState.days;
+  return Object.assign({}, tripState, { days, reminders: (tripState.reminders || []).filter(mineOnly) });
+}
 function tripPublic() {
   if (!tripState || !tripState.days) return { days: [], docs: (tripState && tripState.docs) || [] };
-  const t = tripLib.todayOf(tripState);
-  return { docs: tripState.docs || [], days: tripState.days, reminders: tripState.reminders, musts: tripState.musts, tips: tripState.tips, files: tripState.files, updated: tripState.updated, rev: tripState.rev, today: t ? t.date : null };
+  const T = myTrip(), t = tripLib.todayOf(T);
+  return { docs: tripState.docs || [], days: T.days, reminders: T.reminders, musts: tripState.musts, tips: tripState.tips, files: tripState.files, updated: tripState.updated, rev: tripState.rev, today: t ? t.date : null };
 }
 /* la planilla manda: reemplaza el viaje, pero conserva lo marcado como hecho/visto y los recordatorios creados en la app */
 async function tripImport(body) {
@@ -773,7 +781,7 @@ async function tripImport(body) {
   (old.reminders || []).filter(r => r.src === "app").forEach(r => parsed.reminders.push(r));
   const seen = new Set((old.musts || []).filter(m => m.seen).map(m => tripLib.norm(m.what)));
   parsed.musts.forEach(m => { if (seen.has(tripLib.norm(m.what))) m.seen = true; });
-  tripState = Object.assign(parsed, { docs: old.docs || [], geo, ai: {}, files: files.map(f => String(f.name || "planilla.xlsx").slice(0, 80)), updated: new Date().toISOString(), rev: old.rev || 0 });
+  tripState = Object.assign(parsed, { docs: old.docs || [], extra: old.extra || [], geo, ai: {}, files: files.map(f => String(f.name || "planilla.xlsx").slice(0, 80)), updated: new Date().toISOString(), rev: old.rev || 0 });
   saveTrip();
   return tripPublic();
 }
@@ -782,12 +790,30 @@ async function tripOp(op) {
   if (!tripState || !tripState.days) throw new Error("Primero importa el itinerario.");
   op = op || {};
   const D = tripState.days, A = tripLib.addDays;
-  if (op.t === "day") {
-    const day = D.find(d => d.date === op.date); if (!day) throw new Error("Ese día no está en el viaje.");
+  const X = (tripState.extra = tripState.extra || []);
+  const myX = date => X.find(d => d.date === date && d.who === PID());
+  if (op.t === "extra" && Array.isArray(op.days)) {
+    // agrega o reemplaza días propios (fuera o dentro del itinerario común), solo para este perfil
+    const nd = op.days.filter(d => d && ISO.test(d.date || "") && String(d.city || "").trim()).slice(0, 60).map(d => {
+      const o = { date: d.date, who: PID() };
+      ["country", "city", "plan", "move", "tips", "hotel", "note", "book"].forEach(k => { o[k] = String(d[k] || "").trim().slice(0, 1500); });
+      return o;
+    });
+    if (!nd.length) throw new Error("Faltan días (fecha y ciudad).");
+    tripState.geo = await tripLib.geocode(nd, tripState.geo || {});
+    tripState.extra = X.filter(d => !(d.who === PID() && nd.some(n => n.date === d.date))).concat(nd);
+    saveTrip();
+    return tripPublic();
+  } else if (op.t === "extra_del") {
+    tripState.extra = X.filter(d => !(d.who === PID() && d.date >= (op.from || "") && d.date <= (op.to || op.from || "")));
+  } else if (op.t === "day") {
+    const day = myX(op.date) || D.find(d => d.date === op.date); if (!day) throw new Error("Ese día no está en el viaje.");
     const f = op.fields || {};
     ["city", "country", "plan", "move", "tips", "hotel", "note"].forEach(k => { if (typeof f[k] === "string") day[k] = f[k].trim().slice(0, 1500); });
     day.edited = true;
     if (typeof f.city === "string") await tripLib.geocode([day], tripState.geo);
+  } else if (op.t === "shift" && myX(op.from)) {
+    throw new Error("Este es un día propio: ajústalo con «Ajustar este día».");
   } else if (op.t === "shift" && ISO.test(op.from || "")) {
     // correr el itinerario desde un día: +N deja días libres; −N acorta los días anteriores
     const by = Math.max(-7, Math.min(14, Math.round(Number(op.by) || 0)));
@@ -807,7 +833,7 @@ async function tripOp(op) {
   } else if (op.t === "rem") {
     const r = (tripState.reminders || []).find(r => r.id === op.id); if (r) r.done = !!op.done;
   } else if (op.t === "rem_add" && ISO.test(op.date || "") && String(op.what || "").trim()) {
-    tripState.reminders.push({ id: "a" + Date.now().toString(36), date: op.date, what: String(op.what).trim().slice(0, 200), for: ISO.test(op.for || "") ? op.for : "", note: String(op.note || "").slice(0, 200), src: "app", done: false });
+    tripState.reminders.push({ id: "a" + Date.now().toString(36), who: op.mine ? PID() : "", date: op.date, what: String(op.what).trim().slice(0, 200), for: ISO.test(op.for || "") ? op.for : "", note: String(op.note || "").slice(0, 200), src: "app", done: false });
   } else if (op.t === "rem_del") {
     tripState.reminders = tripState.reminders.filter(r => !(r.id === op.id && r.src === "app"));
   } else if (op.t === "must") {
@@ -872,8 +898,8 @@ async function docRoute(p, b) {
 /* el aviso de la mañana cuando estás de viaje */
 function tripMorning(td) {
   const place = tripLib.placeName(td.city) || td.city;
-  const due = (tripState.reminders || []).filter(r => !r.done && r.date === td.date);
-  return "📍 Día " + td.n + " · " + place + ": " + td.plan.slice(0, 110) + (td.plan.length > 110 ? "…" : "") + "." +
+  const due = (tripState.reminders || []).filter(r => !r.done && r.date === td.date && mineOnly(r));
+  return "📍 " + (td.extra ? "" : "Día " + td.n + " · ") + place + ": " + td.plan.slice(0, 110) + (td.plan.length > 110 ? "…" : "") + "." +
     (due.length ? " ⏰ Hoy: " + due.map(r => r.what.replace(/^Abre la venta: |^Reservar: /, "")).join("; ").slice(0, 140) + "." : "");
 }
 /* guía con IA + búsqueda web: restaurantes, eventos del día, qué hay cerca, preguntas */
@@ -881,7 +907,7 @@ const TRIP_TTL = { food: 5 * 864e5, events: 10 * 36e5, near: 2 * 36e5, ask: 30 *
 async function tripAI(b, cb) {
   if (!tripState || !tripState.days) return cb({ status: 400, error: "Primero importa el itinerario." });
   const kind = TRIP_TTL[b.kind] ? b.kind : "food";
-  const day = tripState.days.find(d => d.date === b.date) || tripLib.todayOf(tripState) || tripState.days[0];
+  const MT = myTrip(), day = MT.days.find(d => d.date === b.date) || tripLib.todayOf(MT) || MT.days[0];
   const pos = b.lat != null && b.lat !== "" && Math.abs(Number(b.lat)) <= 90 && Math.abs(Number(b.lon)) <= 180;
   const lat = Number(b.lat), lon = Number(b.lon), place = tripLib.placeName(day.city) || day.city;
   const q = String(b.q || "").trim().slice(0, 400);
@@ -1168,7 +1194,7 @@ function api(req, res, url, p) {
     if (p === "/api/doc" && req.method === "GET") return docGet(String(url.searchParams.get("id") || "").replace(/[^a-z0-9]/gi, "")).then(v => v ? (res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }), res.end(v)) : sendJSON(res, 404, { error: "No existe." }), e => sendJSON(res, 502, { error: e.message }));
     if (p.startsWith("/api/doc/") && req.method === "POST") return readBody(req, res, 1100 * 1024, b => docRoute(p, b).then(r => sendJSON(res, 200, r), e => sendJSON(res, 400, { error: e.message })));
     if (p === "/api/trip/weather" && req.method === "GET") {
-      const d = tripState && (tripState.days || []).find(x => x.date === url.searchParams.get("date"));
+      const d = tripState && tripState.days && myTrip().days.find(x => x.date === url.searchParams.get("date"));
       if (!d || d.lat == null) return sendJSON(res, 404, { error: "Sin ubicación para ese día." });
       return weather.spot(d.lat, d.lon, 0, d.tz).then(w => sendJSON(res, 200, Object.assign({ place: tripLib.placeName(d.city) }, w)), e => sendJSON(res, 502, { error: e.message }));
     }

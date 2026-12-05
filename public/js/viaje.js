@@ -21,7 +21,7 @@ const ICON = {
 const KINDS = [["id", "Identidad"], ["visa", "Visas y permisos"], ["qr", "Códigos QR"], ["res", "Reservas y pasajes"], ["salud", "Seguro y salud"], ["otro", "Otros"]];
 const KSHORT = {id: "ID", visa: "VISA", qr: "QR", res: "RES", salud: "+", otro: "DOC"};
 
-let T = null, sel = null, view = "day", pos = null, editing = false, guide = {kind: null}, docF = "all";
+let fresh = false, T = null, sel = null, view = "day", pos = null, editing = false, guide = {kind: null}, docF = "all";
 const wx = {};
 if(PID === "p4") $("tbPanel").href = "/garmin.html?u=p4";
 else if(PID !== "p1") $("tbPanel").style.display = "none";
@@ -73,7 +73,8 @@ async function load(){
   try{
     const j = await api("/api/trip");
     T = j; localStorage.setItem(CK, JSON.stringify(j));
-    if(T.days.length && (!sel || !T.days.some(d => d.date === sel))) pickToday();
+    if(T.days.length && (!fresh || !sel || !T.days.some(d => d.date === sel))) pickToday();
+    fresh = true;
     render(); syncDocs();
   }catch(e){
     if(!T) $("root").innerHTML = `<div class="card"><div class="trerr">⚠️ ${esc(e.message)}</div><a class="btn" href="/?home=1" style="display:block;text-align:center;text-decoration:none">Ir a ATLAS</a></div>`;
@@ -94,7 +95,7 @@ function render(){
   if(view === "plan") return renderPlan();
   const d = day(), t = localISO(), D = T.days;
   const before = t < D[0].date ? Math.round((Date.parse(D[0].date) - Date.parse(t)) / 864e5) : 0;
-  $("who").textContent = "Día " + d.n + " de " + D.length;
+  $("who").textContent = d.extra ? place(d.city) + " · viaje propio" : "Día " + d.n + " de " + D.filter(x => !x.extra).length;
   const need = docsFor(d);
   $("root").innerHTML = `<div class="note" id="offline" style="margin:0 4px 8px"></div>
     ${before ? `<div class="card tripc count"><b>${before}</b> ${before === 1 ? "día" : "días"} para salir <small>${shortDate(D[0].date)} → ${shortDate(D[D.length - 1].date)} · ${D.length} días</small></div>` : ""}
@@ -117,7 +118,7 @@ function stops(plan){
 }
 function dayCard(d){
   const D = T.days, i = D.indexOf(d), today = d.date === localISO();
-  if(editing) return `<div class="card tripc dayc"><h2>Ajustar día ${d.n} <b>${shortDate(d.date)}</b></h2>
+  if(editing) return `<div class="card tripc dayc"><h2>Ajustar ${d.extra ? "el día" : "día " + d.n} <b>${shortDate(d.date)}</b></h2>
     ${[["city", "Dónde duermes"], ["plan", "Plan del día (separa con → o +)", 4], ["move", "Cómo moverte", 2], ["hotel", "Hotel"], ["tips", "Ojo / tips", 3], ["note", "Mis notas", 3]].map(([k, l, rows]) =>
       `<label class="tlab" for="f_${k}">${l}</label>${rows ? `<textarea class="trin" id="f_${k}" data-f="${k}" rows="${rows}">${esc(d[k])}</textarea>` : `<input class="trin" id="f_${k}" data-f="${k}" value="${esc(d[k])}">`}`).join("")}
     <div class="row2"><button class="btn" id="edSave">Guardar</button><button class="btn soft" id="edCancel">Cancelar</button></div>
@@ -204,6 +205,7 @@ function remCard(){
 
 /* ---------- imprescindibles y tips ---------- */
 function mustCard(d){
+  if(d.extra) return "";
   const M = (T.musts || []).filter(m => { const r = /(\d+)(?:\s*-\s*(\d+))?/.exec(m.day || ""); return r && d.n >= Number(r[1]) - 2 && d.n <= Number(r[2] || r[1]) + 2; });
   if(!M.length) return "";
   return `<section class="card tripc mustc"><h2>IMPRESCINDIBLES DE ESTOS DÍAS</h2>${M.map(m => `<label class="must${m.seen ? " seen" : ""}"><input type="checkbox" data-must="${esc(m.what)}" ${m.seen ? "checked" : ""}><span>${esc(m.what)}<small>${esc(m.zone)} · día ${esc(m.day)}</small></span></label>`).join("")}
@@ -253,7 +255,7 @@ function renderPlan(){
     <div class="cbar" aria-hidden="true">${seg.map((s, i) => `<span style="flex:${s.n};background:${CCOL[i % CCOL.length]}"></span>`).join("")}</div>
     <div class="note" style="margin-top:6px">${seg.length} tramos · ${new Set(seg.map(s => s.c)).size} países</div>
     ${seg.map((s, i) => `<div class="pgrp"><b style="color:${CCOL[i % CCOL.length]}">${esc(s.c.toUpperCase())}</b><span>${shortDate(s.from)} – ${shortDate(s.to)} · ${s.n} ${s.n === 1 ? "día" : "días"}</span></div>` +
-      D.filter(x => x.date >= s.from && x.date <= s.to).map(x => `<button class="prow${x.date === t ? " today" : ""}" data-go="${x.date}"><span>${shortDate(x.date)}</span><b>${esc(place(x.city))}${x.edited ? ` <em>editado</em>` : ""}</b><small>${esc(String(x.plan).slice(0, 90))}</small></button>`).join("")).join("")}</section>
+      D.filter(x => x.date >= s.from && x.date <= s.to).map(x => `<button class="prow${x.date === t ? " today" : ""}" data-go="${x.date}"><span>${shortDate(x.date)}</span><b>${esc(place(x.city))}${x.extra ? ` <em>solo tú</em>` : x.edited ? ` <em>editado</em>` : ""}</b><small>${esc(String(x.plan).slice(0, 90))}</small></button>`).join("")).join("")}</section>
     <section class="card tripc shiftc"><h2>¿CAMBIÓ EL PLAN?</h2>
       <p class="note" style="margin-top:0">Corre todo desde el ${shortDate(d.date)} (${esc(place(d.city))}) con sus recordatorios de trenes, o sube la versión nueva de la planilla (la planilla manda; lo marcado como hecho o visto se conserva).</p>
       <div class="pills"><button class="pill" data-shift="-1">− 1 día</button><button class="pill" data-shift="1">+ 1 día</button><button class="pill" data-shift="2">+ 2 días</button><button class="pill" data-shift="3">+ 3 días</button></div>

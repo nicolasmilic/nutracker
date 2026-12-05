@@ -3,7 +3,7 @@
  * haya red) y se actualiza en segundo plano; si llegÃ³ una versiÃ³n nueva de la
  * pÃ¡gina, avisa a las pestaÃ±as abiertas. Los datos tienen su propia cachÃ© en
  * localStorage y /api siempre va a la red. */
-const CACHE = "atlas-v13";
+const CACHE = "atlas-v14";
 const SHELL = ["/", "/garmin.html", "/garmin.css", "/js/panel.js", "/js/trainer.js", "/viaje.html", "/js/viaje.js", "/manifest.webmanifest", "/icon.svg", "/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
