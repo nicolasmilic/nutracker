@@ -14,7 +14,7 @@ const RAW = {
   aperturas:    ["Aperturas de pecho", "FLYE", "DUMBBELL_FLYE", "push"],
   cruce_polea:  ["Cruce en polea", "FLYE", "CABLE_CROSSOVER", "push"],
   laterales:    ["Elevaciones laterales", "LATERAL_RAISE", "DUMBBELL_LATERAL_RAISE", "push"],
-  laterales_p:  ["Elevaciones laterales polea", "LATERAL_RAISE", "CABLE_LATERAL_RAISE", "push"],
+  laterales_p:  ["Elevaciones laterales polea", "LATERAL_RAISE", "ONE_ARM_CABLE_LATERAL_RAISE", "push"],
   militar:      ["Press militar", "SHOULDER_PRESS", "OVERHEAD_BARBELL_PRESS", "push"],
   militar_m:    ["Press militar mancuernas", "SHOULDER_PRESS", "DUMBBELL_SHOULDER_PRESS", "push"],
   triceps_trn:  ["Tríceps en polea (cuerda)", "TRICEPS_EXTENSION", "TRICEPS_PRESSDOWN", "push"],
@@ -48,12 +48,18 @@ const RAW = {
   plancha:      ["Plancha", "PLANK", "PLANK", "core"],
   crunch_polea: ["Crunch en polea", "CRUNCH", "CABLE_CRUNCH", "core"],
   elev_piernas: ["Elevación de piernas colgado", "LEG_RAISE", "HANGING_LEG_RAISE", "core"],
-  rueda:        ["Rueda abdominal", "CRUNCH", "AB_WHEEL", "core"],
-  pallof:       ["Press Pallof", "CHOP", "PALLOF_PRESS", "core"],
+  rueda:        ["Rueda abdominal", "CORE", "KNEELING_AB_WHEEL", "core"],
+  pallof:       ["Press Pallof", "CHOP", null, "core"],
   flexiones:    ["Flexiones", "PUSH_UP", "PUSH_UP", "push"],
-  pajaros:      ["Pájaros (deltoide posterior)", "LATERAL_RAISE", "BENT_OVER_DUMBBELL_LATERAL_RAISE", "pull"],
+  pajaros:      ["Pájaros (deltoide posterior)", "LATERAL_RAISE", "BENT_OVER_LATERAL_RAISE", "pull"],
   encogimientos:["Encogimientos (trapecio)", "SHRUG", "DUMBBELL_SHRUG", "pull"],
-  kettlebell:   ["Swing con kettlebell", "HIP_SWING", "SINGLE_ARM_KETTLEBELL_SWING", "legs"]
+  kettlebell:   ["Swing con kettlebell", "HIP_SWING", "SINGLE_ARM_KETTLEBELL_SWING", "legs"],
+  pec_inverso:  ["Pec deck inverso (deltoide posterior)", "FLYE", null, "pull"],
+  cruce_inv:    ["Cruce inverso en polea (deltoide posterior)", "FLYE", "SINGLE_ARM_STANDING_CABLE_REVERSE_FLYE", "pull"],
+  glute_builder:["Glute builder (máquina)", "HIP_RAISE", null, "legs"],
+  elev_cruzadas:["Elevaciones de piernas cruzadas", "LEG_RAISE", "LEG_RAISE", "core"],
+  giro_ruso:    ["Giro ruso", "CORE", "RUSSIAN_TWIST", "core"],
+  toques_talon: ["Toques con el talón", "CRUNCH", null, "core"]
 };
 const CATALOG = {};
 Object.keys(RAW).forEach(id => {
@@ -66,11 +72,12 @@ Object.keys(RAW).forEach(id => {
  * duras por músculo en cada sesión: con PPL 2 veces por semana suman 15-20 semanales. */
 const TEMPLATES = {
   push: { name: "Push", items: [["banca", 3, 6, 180, "5-8"], ["inclinado", 3, 8, 150, "8-10"], ["militar", 3, 8, 150, "6-10"], ["aperturas", 3, 12, 90, "10-15"],
-    ["laterales", 4, 15, 60, "12-20"], ["triceps_ovh", 3, 10, 90, "8-12"], ["triceps_trn", 3, 12, 60, "10-15"]] },
+    ["laterales", 4, 15, 60, "12-20"], ["triceps_ovh", 3, 10, 90, "8-12"], ["triceps_trn", 3, 12, 60, "10-15"],
+    ["elev_cruzadas", 3, 20, 45, "15-20"], ["giro_ruso", 3, 20, 45, "15-20"], ["toques_talon", 3, 20, 45, "15-20"]] },
   pull: { name: "Pull", items: [["dominadas", 3, 8, 180, "6-10"], ["remo_polea", 3, 10, 150, "8-12"], ["jalon", 3, 10, 120, "8-12"], ["remo_mancu", 3, 10, 120, "8-12"],
-    ["pullover", 3, 12, 90, "10-15"], ["face_pull", 3, 15, 60, "12-20"], ["curl_mancu", 3, 12, 75, "8-15"]] },
-  legs: { name: "Pierna", items: [["hack", 3, 8, 180, "6-10"], ["peso_muerto", 3, 6, 180, "5-8"], ["extension", 3, 12, 90, "10-15"], ["curl_femoral", 3, 12, 90, "10-15"],
-    ["abductores", 3, 15, 60, "12-20"], ["gemelos", 4, 12, 60, "10-15"]] }
+    ["face_pull", 3, 15, 60, "12-20"], ["pajaros", 4, 15, 60, "12-20"], ["laterales_p", 3, 15, 60, "12-20"], ["curl_mancu", 3, 12, 75, "8-15"], ["curl_martillo", 3, 10, 75, "8-12"], ["gemelos", 3, 15, 60, "12-20"]] },
+  legs: { name: "Pierna", items: [["sentadilla", 3, 6, 180, "5-8"], ["prensa", 3, 10, 120, "8-12"], ["peso_muerto_r", 3, 8, 150, "6-10"], ["extension", 3, 12, 90, "10-15"], ["curl_femoral", 4, 12, 90, "10-15"],
+    ["glute_builder", 3, 10, 90, "8-12"], ["abductores", 3, 15, 60, "12-20"], ["gemelos", 4, 12, 60, "10-15"]] }
 };
 /* principios con evidencia (meta-análisis + Huberman/Galpin) que la IA debe respetar */
 const PRINCIPIOS = `- Volumen: 10-20 series duras por músculo a la semana (Schoenfeld 2017; Galpin: mínimo 10, ideal 15-20). Más allá de ~25 rinde poco.
@@ -87,7 +94,8 @@ const DAYS = Object.keys(TEMPLATES);
 const REF = { banca: .8, inclinado: .28, inclinado_b: .65, aperturas: .14, cruce_polea: .15, laterales: .1, laterales_p: .07, militar: .5, militar_m: .22,
   triceps_trn: .3, triceps_ovh: .25, fondos: 0, flexiones: 0, dominadas: 0, remo_barra: .7, remo_polea: .7, jalon: .7, remo_mancu: .35, pullover: .3, face_pull: .25,
   curl_mancu: .14, curl_barra: .35, curl_martillo: .16, pajaros: .08, encogimientos: .35, hack: 1, sentadilla: 1, peso_muerto: 1.3, peso_muerto_r: .9, extension: .6,
-  curl_femoral: .5, abductores: .7, gemelos: 1, prensa: 2, zancadas: .2, hip_thrust: 1.2, bulgara: .2, kettlebell: .24, plancha: 0, crunch_polea: .4, elev_piernas: 0, rueda: 0, pallof: .15 };
+  curl_femoral: .5, abductores: .7, gemelos: 1, prensa: 2, zancadas: .2, hip_thrust: 1.2, bulgara: .2, kettlebell: .24, plancha: 0, crunch_polea: .4, elev_piernas: 0, rueda: 0, pallof: .15,
+  pec_inverso: .3, cruce_inv: .06, glute_builder: .8, elev_cruzadas: 0, giro_ruso: 0, toques_talon: 0 };
 /* sus marcas actuales (peso de trabajo) calibran las referencias de cada grupo:
  * banca → push, remo con barra → pull, sentadilla → pierna */
 const DEFAULT_ME = { bw: 75, lifts: { banca: 80, remo_barra: 60, sentadilla: 80 } };
