@@ -2,18 +2,21 @@
 /* ================= Entrenador: rutina PPL → reloj, y senderos → reloj =================
  * Vive en una hoja aparte (#trov) fuera de #root: los refrescos del panel no borran
  * lo que se está editando. La rutina del día se guarda en localStorage. */
-const TR_DAYS = [["push","💪","Push"],["pull","🧗","Pull"],["legs","🦵","Pierna"],["custom","✍️","Libre"],["trail","🥾","Sendero"]];
-const tr = { tab: "push", plans: {}, catalog: null, ped: "", busy: false, sending: false, msg: null, write: null, trail: { q: "", res: null, det: null, busy: false } };
+const TR_DAYS = WHO === "p1"
+  ? [["push","💪","Push"],["pull","🧗","Pull"],["legs","🦵","Pierna"],["custom","✍️","Libre"],["trail","🥾","Sendero"]]
+  : [["mine","📋","Mis rutinas"],["custom","✍️","Libre"],["trail","🥾","Sendero"]];
+const TRK = "nt_trainer" + (WHO === "p1" ? "" : "_" + WHO);
+const tr = { tab: TR_DAYS[0][0], plans: {}, catalog: null, ped: "", busy: false, sending: false, msg: null, write: null, trail: { q: "", res: null, det: null, busy: false } };
 try{
-  const sv = JSON.parse(localStorage.getItem("nt_trainer") || "null");
+  const sv = JSON.parse(localStorage.getItem(TRK) || "null");
   if(sv){ tr.catalog = sv.catalog || null; tr.me = sv.me || null; if(sv.date === todayS) tr.plans = sv.plans || {}; }
 }catch(e){}
 let trMeT = null;
 function trMeSave(){
   clearTimeout(trMeT);
-  trMeT = setTimeout(() => fetch("/api/sync", {method: "POST", headers: hdr(), body: JSON.stringify({ops: [{t: "trainer", pid: "p1", me: tr.me}]})}).catch(() => {}), 700);
+  trMeT = setTimeout(() => fetch("/api/sync", {method: "POST", headers: hdr(), body: JSON.stringify({ops: [{t: "trainer", pid: WHO, me: tr.me}]})}).catch(() => {}), 700);
 }
-const trSave = () => { try{ localStorage.setItem("nt_trainer", JSON.stringify({date: todayS, plans: tr.plans, catalog: tr.catalog, me: tr.me})); }catch(e){} };
+const trSave = () => { try{ localStorage.setItem(TRK, JSON.stringify({date: todayS, plans: tr.plans, catalog: tr.catalog, me: tr.me})); }catch(e){} };
 const trHav = (a, b) => { const R = 6371000, t = x => x*Math.PI/180, dl = t(b[0]-a[0]), dn = t(b[1]-a[1]);
   const h = Math.sin(dl/2)**2 + Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
 const trErr = e => e && e.name === "TimeoutError" ? "Tardó demasiado; inténtalo de nuevo." : (e && e.message) || String(e);
@@ -47,6 +50,7 @@ function trRender(){
   $("trTabs").innerHTML = TR_DAYS.map(([k,ic,nm]) => `<button data-k="${k}" class="${k === tr.tab ? "on" : ""}">${ic} ${nm}</button>`).join("");
   $("trTabs").querySelectorAll("button").forEach(b => b.onclick = () => { if(tr.busy || tr.sending) return; tr.tab = b.dataset.k; tr.msg = null; trRender(); });
   if(tr.tab === "trail"){ $("trBody").innerHTML = trTrailHtml(); trBindTrail(); trMapInit(); }
+  else if(tr.tab === "mine"){ $("trBody").innerHTML = trMineHtml(); trBindMine(); }
   else{ $("trBody").innerHTML = trGymHtml(); trBindGym(); }
 }
 
@@ -95,8 +99,8 @@ function trBindGym(){
     if(k === "bw") tr.me.bw = v; else { tr.me.lifts = tr.me.lifts || {}; tr.me.lifts[k] = v; }
     trSave(); trMeSave();
   });
-  $("trPed").oninput = e => { tr.peds = tr.peds || {}; tr.peds[tr.tab] = e.target.value; };
-  $("trGen").onclick = trGenerate;
+  if($("trPed")) $("trPed").oninput = e => { tr.peds = tr.peds || {}; tr.peds[tr.tab] = e.target.value; };
+  if($("trGen")) $("trGen").onclick = trGenerate;
   if(!p) return;
   $("trTit").oninput = e => { p.titulo = e.target.value; trSave(); };
   $("trBody").querySelectorAll("[data-f]").forEach(el => {
@@ -112,12 +116,12 @@ function trBindGym(){
   $("trBody").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { p.ejercicios.splice(+b.dataset.rm, 1); trSave(); trRender(); });
   $("trAdd").onclick = () => {
     const used = new Set(p.ejercicios.map(e => e.id));
-    const grp = tr.tab === "custom" ? ((tr.catalog || []).find(c => c.id === (p.ejercicios[p.ejercicios.length - 1] || {}).id) || {}).group : tr.tab;
+    const grp = tr.tab === "custom" || tr.tab === "mine" ? ((tr.catalog || []).find(c => c.id === (p.ejercicios[p.ejercicios.length - 1] || {}).id) || {}).group : tr.tab;
     const c = (tr.catalog || []).find(c => c.group === grp && !used.has(c.id)) || (tr.catalog || [])[0];
     if(!c) return;
     p.ejercicios.push({id: c.id, series: 3, reps: 10, kg: 0, descanso: 90, nota: ""}); trSave(); trRender();
   };
-  $("trSend").onclick = trSend;
+  if($("trSend")) $("trSend").onclick = trSend;
 }
 async function trGenerate(){
   if(tr.tab === "custom" && !((tr.peds || {}).custom || "").trim()){ tr.msg = {ok: false, html: "Escribe qué quieres entrenar hoy."}; trRender(); return $("trPed").focus(); }
@@ -152,6 +156,57 @@ async function trSend(){
       (j.plain ? "<br><small>Algunos ejercicios quedaron solo con su categoría (Garmin no reconoció la variante).</small>" : "")};
   }catch(e){ tr.msg = {ok: false, html: "⚠️ " + esc(trErr(e)) + trNeedsCon(e)}; }
   tr.sending = false; trRender();
+}
+
+/* ---------- Mis rutinas: la persona arma y guarda sus propias rutinas ---------- */
+async function trMineLoad(){
+  if(tr.mineBusy) return; tr.mineBusy = true;
+  try{
+    const j = await trFetch("/api/workout/catalog", null, 30000);
+    tr.catalog = j.catalog; tr.routines = j.routines || []; if(!tr.me) tr.me = j.me;
+    if(j.hasGarminWrite != null){ tr.write = j.hasGarminWrite; trConRender(); }
+    if(!tr.plans.mine && tr.routines.length) tr.plans.mine = JSON.parse(JSON.stringify(tr.routines[0]));
+    trSave();
+  }catch(e){ tr.msg = {ok: false, html: "⚠️ " + esc(trErr(e))}; tr.routines = tr.routines || []; }
+  tr.mineBusy = false;
+  if(tr.tab === "mine") trRender();
+}
+function trMineHtml(){
+  if(!tr.routines || !tr.catalog){ trMineLoad(); return '<div class="state"><div class="spinner"></div>Cargando tus rutinas…</div>'; }
+  const R = tr.routines, p = tr.plans.mine;
+  let h = `<div class="tfilt" style="margin-top:0">${R.map(r => `<button class="tf${p && p.id === r.id ? " on" : ""}" data-rt="${esc(r.id)}">${esc(r.titulo)}</button>`).join("")}<button class="tf" id="trNew">+ Nueva rutina</button></div>`;
+  if(!p) return h + `<div class="note">Arma tus rutinas una vez (por ejemplo «Día A · piernas y espalda») y después las mandas al reloj con un toque. Toca <b>+ Nueva rutina</b>.</div>` + trMsgHtml();
+  const saved = R.find(r => r.id === p.id), dirty = !saved || JSON.stringify(saved.ejercicios) !== JSON.stringify(p.ejercicios.map(e => Object.assign({}, e, {nota: ""}))) || saved.titulo !== p.titulo;
+  h += `<input class="trin" id="trTit" value="${esc(p.titulo || "")}" placeholder="Nombre de la rutina (ej: Día A · pierna)">`;
+  h += p.ejercicios.map(trExRow).join("");
+  h += `<button class="ghost" id="trAdd">+ Añadir ejercicio</button><div class="note" id="trSum">${p.ejercicios.length ? trSummary(p) : "Sin ejercicios todavía."}</div>`;
+  h += `<div class="row2"><button class="btn soft" id="trRSave">${dirty ? "💾 Guardar rutina" : "✓ Guardada"}</button><button class="btn soft" id="trRDel" style="width:auto;padding:0 16px" aria-label="Borrar rutina">🗑</button></div>`;
+  if(p.ejercicios.length) h += `<button class="btn" id="trSend" ${tr.sending ? "disabled" : ""}>${tr.sending ? "Enviando al reloj…" : "⌚ Enviar al reloj (hoy)"}</button>`;
+  return h + trMsgHtml();
+}
+function trMineSync(){
+  return trFetch("/api/sync", {method: "POST", body: JSON.stringify({ops: [{t: "routines", pid: WHO, routines: tr.routines}]})}, 30000);
+}
+function trBindMine(){
+  if(!$("trNew")) return;
+  $("trBody").querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { tr.plans.mine = JSON.parse(JSON.stringify(tr.routines.find(r => r.id === b.dataset.rt))); tr.msg = null; trSave(); trRender(); });
+  $("trNew").onclick = () => { tr.plans.mine = {id: "r" + Date.now(), titulo: "Rutina " + (tr.routines.length + 1), ejercicios: []}; tr.msg = null; trSave(); trRender(); $("trTit").select(); };
+  if(!tr.plans.mine) return;
+  trBindGym();
+  $("trTit").oninput = e => { tr.plans.mine.titulo = e.target.value; trSave(); $("trRSave").textContent = "💾 Guardar rutina"; };
+  $("trRSave").onclick = async () => {
+    const p = tr.plans.mine, i = tr.routines.findIndex(r => r.id === p.id), copy = JSON.parse(JSON.stringify(p));
+    if(i >= 0) tr.routines[i] = copy; else tr.routines.push(copy);
+    try{ await trMineSync(); tr.msg = {ok: true, html: "Rutina guardada ✓"}; }catch(e){ tr.msg = {ok: false, html: "⚠️ " + esc(trErr(e))}; }
+    trSave(); trRender();
+  };
+  $("trRDel").onclick = async () => {
+    const p = tr.plans.mine;
+    if(!confirm("¿Borrar la rutina «" + (p.titulo || "") + "»?")) return;
+    tr.routines = tr.routines.filter(r => r.id !== p.id); tr.plans.mine = tr.routines[0] ? JSON.parse(JSON.stringify(tr.routines[0])) : null;
+    try{ await trMineSync(); }catch(e){}
+    trSave(); trRender();
+  };
 }
 
 /* ---------- senderismo ---------- */
@@ -480,7 +535,7 @@ async function trTokSet(v){
     catch(e){ return say(false, "Ese texto no parece el token: debe traer oauth_token y oauth_token_secret."); }
   }
   try{
-    await trFetch("/api/sync", {method: "POST", body: JSON.stringify({ops: [{t: "gtoken", token: v}]})}, 30000);
+    await trFetch("/api/sync", {method: "POST", body: JSON.stringify({ops: [{t: "gtoken", pid: WHO, token: v}]})}, 30000);
     tr.write = null; await trStatus();
     say(true, v ? "Guardado ✓ Ya puedes enviar rutinas y senderos al reloj." : "Desconectado.");
   }catch(e){ say(false, "⚠️ " + esc(trErr(e))); }
@@ -651,7 +706,7 @@ if("serviceWorker" in navigator){
 $("btnTrainer").onclick = () => trOpen();
 $("tbHome").onclick = () => window.scrollTo({top: 0, behavior: "smooth"});
 $("tbTrend").onclick = () => { const el = $("s-tend"); if(el) el.scrollIntoView({behavior: "smooth", block: "start"}); };
-$("tbGym").onclick = () => trOpen((data && data.plan && data.plan.gym && data.plan.gym.day) || "push");
-if(/^#(entrenador|sendero)$/.test(location.hash)) trOpen(location.hash === "#sendero" ? "trail" : "push");
+$("tbGym").onclick = () => trOpen((data && data.plan && data.plan.gym && data.plan.gym.day) || TR_DAYS[0][0]);
+if(/^#(entrenador|sendero)$/.test(location.hash)) trOpen(location.hash === "#sendero" ? "trail" : TR_DAYS[0][0]);
 load();
 loadWeather();

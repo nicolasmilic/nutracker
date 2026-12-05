@@ -74,11 +74,12 @@ function oauthParams(method, url, cons, tok, extra) {
   return p;
 }
 
-let bearer = null, bearerExp = 0, bearerFor = "";
+const bearers = new Map(); // token → {bearer, exp}
 async function getBearer(force) {
   const raw = tokenSource(), tok = parseToken(raw);
   if (!tok) throw Object.assign(new Error("Falta conectar tu cuenta de Garmin para enviar al reloj."), { code: "NOTOKEN" });
-  if (!force && bearer && bearerFor === raw && Date.now() < bearerExp) return bearer;
+  const hit = bearers.get(raw);
+  if (!force && hit && Date.now() < hit.exp) return hit.bearer;
   const cons = await getConsumer();
   const url = "https://" + API + "/oauth-service/oauth/exchange/user/2.0";
   const form = tok.mfa_token ? { mfa_token: tok.mfa_token } : {};
@@ -89,9 +90,8 @@ async function getBearer(force) {
   if (r.status === 401 || r.status === 403) throw Object.assign(new Error("El token de Garmin ya no sirve: vuelve a generarlo con tools/garmin_token.py y pégalo en el panel."), { code: "BADTOKEN" });
   if (r.status !== 200) throw new Error("Garmin respondió " + r.status + " al validar el token.");
   const j = JSON.parse(r.body);
-  bearer = j.access_token; bearerFor = raw;
-  bearerExp = Date.now() + Math.max(60, (j.expires_in || 3600) - 120) * 1000;
-  return bearer;
+  bearers.set(raw, { bearer: j.access_token, exp: Date.now() + Math.max(60, (j.expires_in || 3600) - 120) * 1000 });
+  return j.access_token;
 }
 
 async function call(method, path, payload) {
@@ -139,7 +139,7 @@ function strengthPayload(name, items, opts) {
       stepType: { stepTypeId: 6, stepTypeKey: "repeat", displayOrder: 6 },
       numberOfIterations: sets, workoutSteps: [ex, rest],
       endCondition: { conditionTypeId: 7, conditionTypeKey: "iterations", displayOrder: 7, displayable: false },
-      endConditionValue: sets, smartRepeat: false, skipLastRestStep: true
+      endConditionValue: sets, smartRepeat: false, skipLastRestStep: false
     };
     order += 3;
     total += sets * (40 + (Number(it.rest) || 90));

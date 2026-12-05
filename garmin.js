@@ -12,7 +12,9 @@ const HIST_DAYS = 56;          // historial (8 semanas): tendencias, rachas, cor
 const CHUNK = 28;              // Garmin podría limitar los rangos: se piden en tramos
 const CACHE_MS = 5 * 60 * 1000;
 
-const apiKey = () => (process.env.GARMIN_API_KEY || "").trim();
+let keySource = () => process.env.GARMIN_API_KEY || "";
+function setKeySource(fn) { keySource = fn; }
+const apiKey = () => String(keySource() || "").trim();
 const enabled = () => !!apiKey();
 
 /* ---------- HTTP + token ---------- */
@@ -29,31 +31,33 @@ function request(method, path, headers) {
   });
 }
 
-let token = null, tokenExp = 0;
+const tokens = new Map(); // clave → {token, exp}
 async function getToken(force) {
-  if (!force && token && Date.now() < tokenExp) return token;
+  const k = apiKey(), hit = tokens.get(k);
+  if (!force && hit && Date.now() < hit.exp) return hit.token;
   const r = await request("POST", "/personalapitoken-service/personal-api/personal-api-key/token",
     { Authorization: "ApiKey " + apiKey() });
   if (r.status === 401 || r.status === 403) throw new Error("La clave de Garmin es inválida o expiró. Genera una nueva en Garmin Connect → Configuración → Clave API personal.");
   if (r.status !== 200) throw new Error("Garmin respondió " + r.status + " al pedir el token.");
-  token = r.body.trim();
-  tokenExp = Date.now() + 23 * 3600e3;
+  const token = r.body.trim();
+  let tokenExp = Date.now() + 23 * 3600e3;
   try { // si el JWT trae su propia expiración, respetarla
     const exp = JSON.parse(Buffer.from(token.split(".")[1], "base64").toString()).exp;
     if (exp) tokenExp = Math.min(tokenExp, exp * 1000 - 5 * 60e3);
   } catch (e) {}
+  tokens.set(k, { token, exp: tokenExp });
   return token;
 }
 
 const cache = new Map();
 async function get(path) {
-  const hit = cache.get(path);
+  const ck = apiKey().slice(-8) + path, hit = cache.get(ck);
   if (hit && Date.now() - hit.t < CACHE_MS) return hit.data;
   let r = await request("GET", path, { Authorization: "Bearer " + await getToken() });
   if (r.status === 401) r = await request("GET", path, { Authorization: "Bearer " + await getToken(true) });
   let data = null;
   if (r.status === 200) { try { data = JSON.parse(r.body); } catch (e) {} }
-  cache.set(path, { t: Date.now(), data });
+  cache.set(ck, { t: Date.now(), data });
   if (cache.size > 200) cache.delete(cache.keys().next().value);
   return data;
 }
@@ -290,4 +294,4 @@ async function getEnergy(date) {
   };
 }
 
-module.exports = { enabled, getDay, getEnergy, raw: get };
+module.exports = { enabled, getDay, getEnergy, raw: get, setKeySource };

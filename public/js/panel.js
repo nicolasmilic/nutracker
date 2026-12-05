@@ -20,7 +20,12 @@ const hm = sec => { const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60
 const clock = ms => new Date(ms).toLocaleTimeString("es-CL",{hour:"2-digit", minute:"2-digit", hourCycle:"h23"});
 const num = (v, d) => v == null ? "—" : (d ? (Math.round(v*10**d)/10**d).toFixed(d) : Math.round(v).toLocaleString("es-CL"));
 
-const hdr = () => ({"content-type":"application/json", "x-nt-pin": localStorage.getItem("nt_pin") || ""});
+/* de quién es el panel: Nico (por defecto) o Jaime (?u=p4) */
+const WHO = (() => { const u = new URLSearchParams(location.search).get("u"); return u === "p4" ? "p4" : "p1"; })();
+const WHO_NAME = WHO === "p4" ? "Jaime" : "Nico";
+const hdr = () => ({"content-type":"application/json", "x-nt-pin": localStorage.getItem("nt_pin") || "", "x-nt-user": WHO});
+document.querySelector(".nk").textContent = WHO_NAME.toUpperCase();
+if(WHO !== "p1") document.title = "ATLAS · " + WHO_NAME;
 const recColor = v => v == null ? "var(--muted)" : v >= 67 ? "var(--green)" : v >= 34 ? "var(--yellow)" : "var(--red)";
 
 /* ---------- gráficos SVG ---------- */
@@ -531,7 +536,7 @@ function greetCard(d){
   const hello = hr < 6 ? "Buenas noches" : hr < 12 ? "Buenos días" : hr < 20 ? "Buenas tardes" : "Buenas noches";
   const [y,m,dd] = date.split("-").map(Number);
   const long = new Date(y, m-1, dd).toLocaleDateString("es-CL", {weekday:"long", day:"numeric", month:"long"});
-  return `<div class="greet"><div><small>${esc(long.charAt(0).toUpperCase() + long.slice(1))}</small><b>${date === todayS ? hello + ", Nico." + (d.plan && d.plan.gym ? "<em>" + ({fuerte: "Hoy toca darle.", moderado: "Hoy, con control.", ligero: "Hoy, día técnico.", descanso: "Hoy toca recuperar.", hecho: "Entreno listo ✓"})[d.plan.gym.mode] + "</em>" : "") : "Resumen del día"}</b></div><div class="wchip" id="wchip"></div></div>`;
+  return `<div class="greet"><div><small>${esc(long.charAt(0).toUpperCase() + long.slice(1))}</small><b>${date === todayS ? hello + ", " + WHO_NAME + "." + (d.plan && d.plan.gym ? "<em>" + ({fuerte: "Hoy toca darle.", moderado: "Hoy, con control.", ligero: "Hoy, día técnico.", descanso: "Hoy toca recuperar.", hecho: "Entreno listo ✓"})[d.plan.gym.mode] + "</em>" : "") : "Resumen del día"}</b></div><div class="wchip" id="wchip"></div></div>`;
 }
 function stripHtml(d){
   const x = d.day, h = d.hrv, b = d.bodyBattery;
@@ -678,14 +683,14 @@ function render(isQuiet){
     ${sec("s-cuerpo","❤️","Cuerpo")}${recoveryCard(d)}${sleepCard(d)}${hrvCard(d)}${bodyBatteryCard(d)}${hrCard(d)}${dayCard(d)}
     ${sec("s-habitos","🧠","Hábitos y logros")}${journalCard(d)}${insightsCard(d)}${achievementsCard(d)}${weeklyCard()}
     ${sec("s-tend","📈","Tendencias")}${reportCard(d)}<div id="strengthBox"></div>${trendCard(d)}
-    ${sec("s-entreno","🏋️","Entrenamientos")}${actCard(d)}
+    ${sec("s-entreno","🏋️","Entrenamientos")}<div id="golfBox"></div>${actCard(d)}
     <div class="note foot" style="text-align:center">Datos de Garmin Connect · el esfuerzo y la recuperación son estimaciones propias</div>`;
   document.querySelectorAll(".act").forEach(a => a.onclick = e => { if(!e.target.closest(".mus")) a.classList.toggle("open"); });
   document.querySelectorAll("#root .card > h2").forEach(h => {
     const t = h.textContent, m = H_IC.find(([re]) => re.test(t));
     if(m && !h.querySelector(".hic")) h.insertAdjacentHTML("afterbegin", `<span class="hic" style="--hb:${m[2]}">${m[1]}</span>`);
   });
-  loadStrength();
+  loadStrength(); loadGolf();
   bindCoach(); bindJournal(d); drawHeat(d); bindWeekly(); drawWeather(); bindSpy(); bindRpe(); bindTrainer(); bindPush();
   if(keep){
     const inp = $("coachIn");
@@ -698,9 +703,72 @@ function render(isQuiet){
   }
 }
 
+/* ---------- conectar el Garmin de otra persona (Jaime) ---------- */
+function setupHtml(){
+  return `<div class="card setupc"><h2>Conectar el Garmin de ${esc(WHO_NAME)}</h2>
+    <p>Para ver tus datos (sueño, recuperación, actividades, golf) y mandar rutinas y senderos al reloj, ATLAS necesita dos permisos de tu cuenta de Garmin. Se pegan <b>una sola vez</b> y quedan guardados en el servidor (no se muestran de nuevo).</p>
+    <div class="stp"><b>1</b><div><h3>Clave para ver tus datos</h3>
+      <ol><li>En el computador, entra a <b>connect.garmin.com</b> con tu cuenta.</li><li>Abre tu foto → <b>Configuración</b> → <b>Clave API personal</b> (Personal API key) → <b>Generar</b>.</li><li>Cópiala y pégala aquí:</li></ol>
+      <input class="trin" id="gkIn" placeholder="Pega aquí la clave API personal" autocomplete="off" spellcheck="false">
+      <button class="btn" id="gkSave">Guardar clave</button></div></div>
+    <div class="stp"><b>2</b><div><h3>Permiso para enviar al reloj</h3>
+      <p>En un PC con Python, junto a Nico: <code>pip install garth</code> y luego <code>python tools/garmin_token.py</code>. Pide tu correo, contraseña y el código de verificación de Garmin (no se guardan ni se mandan a ATLAS). Pega el texto que muestra al final:</p>
+      <textarea class="trin" id="gtIn" rows="3" placeholder='{"oauth_token": "…", "oauth_token_secret": "…"}' style="font-size:12px"></textarea>
+      <button class="btn" id="gtSave">Guardar permiso</button></div></div>
+    <div id="gkMsg"></div>
+    <div class="note">Mientras tanto ya puedes usar el <b>Entrenador</b> (Mis rutinas y Senderos): el envío al reloj funciona apenas pegues el paso 2.</div>
+    <button class="btn soft" id="gkTrainer">🏋️ Abrir el Entrenador</button></div>`;
+}
+function bindSetup(){
+  const say = (ok, t) => { $("gkMsg").innerHTML = `<div class="${ok ? "trok" : "trerr"}">${t}</div>`; };
+  const send = async op => {
+    const r = await fetch("/api/sync", {method: "POST", headers: hdr(), body: JSON.stringify({ops: [op]})});
+    if(r.status === 401) throw new Error("Necesitas el PIN: ábrelo primero desde la pantalla de comida.");
+    if(!r.ok) throw new Error("Error " + r.status);
+  };
+  $("gkSave").onclick = async () => {
+    const k = $("gkIn").value.trim();
+    if(k.length < 20) return say(false, "Esa clave parece incompleta: cópiala entera desde Garmin Connect.");
+    try{ await send({t: "gkey", pid: WHO, key: k}); say(true, "Clave guardada ✓ Cargando tus datos…"); setTimeout(() => load(), 600); }
+    catch(e){ say(false, "⚠️ " + esc(e.message)); }
+  };
+  $("gtSave").onclick = async () => {
+    const v = $("gtIn").value.trim();
+    try{ let j = JSON.parse(v.startsWith("{") ? v : atob(v)); if(j.oauth1) j = j.oauth1; if(!j.oauth_token || !j.oauth_token_secret) throw 0; }
+    catch(e){ return say(false, "Ese texto no parece el permiso: debe traer oauth_token y oauth_token_secret."); }
+    try{ await send({t: "gtoken", pid: WHO, token: v}); $("gtIn").value = ""; say(true, "Permiso guardado ✓ Ya puedes enviar rutinas y senderos al reloj."); }
+    catch(e){ say(false, "⚠️ " + esc(e.message)); }
+  };
+  $("gkTrainer").onclick = () => trOpen();
+}
+
+/* ---------- golf ---------- */
+let golfData = null, golfAt = 0;
+async function loadGolf(){
+  if(!(golfData && Date.now() - golfAt < 15 * 60e3)){
+    try{ const r = await fetch("/api/golf", {headers: hdr()}); if(r.ok){ golfData = await r.json(); golfAt = Date.now(); } }catch(e){}
+  }
+  drawGolf();
+}
+function drawGolf(){
+  const box = $("golfBox"); if(!box || !golfData) return;
+  const C = golfData.cards || [], R = golfData.rounds || [];
+  if(!C.length && !R.length){ box.innerHTML = WHO === "p1" ? "" : `<div class="card golfc"><h2>⛳ Golf</h2><div class="note" style="margin:0">Cuando juegues con el reloj (actividad Golf) aquí verás tus rondas${golfData.note ? ". " + esc(golfData.note) : "."}</div></div>`; return; }
+  const last = C[0], best = C.length ? C.reduce((a, b) => (b.holes === a.holes && b.strokes < a.strokes) ? b : a, C[0]) : null;
+  const avg18 = (() => { const L = C.filter(c => (c.holes || 18) >= 18).slice(0, 5); return L.length ? Math.round(L.reduce((s, c) => s + c.strokes, 0) / L.length * 10) / 10 : null; })();
+  const vs = c => c.par ? (c.strokes - c.par > 0 ? "+" : "") + (c.strokes - c.par) : "";
+  box.innerHTML = `<div class="card golfc"><h2>⛳ Golf <b>${C.length || R.length} rondas</b></h2>
+    ${last ? `<div class="gtop"><div><span class="tcap">Última ronda</span><b>${last.strokes}<small> golpes ${vs(last)}</small></b><small>${esc(last.course)} · ${short(last.date)}${last.holes && last.holes < 18 ? " · " + last.holes + " hoyos" : ""}</small></div>
+      ${avg18 != null ? `<div><span class="tcap">Promedio 18 hoyos</span><b>${String(avg18).replace(".", ",")}</b><small>últimas 5 rondas</small></div>` : ""}
+      ${best && best !== last ? `<div><span class="tcap">Mejor</span><b>${best.strokes}</b><small>${esc(best.course)}</small></div>` : ""}</div>` : ""}
+    ${C.length > 1 ? `<div class="glist">${C.slice(0, 8).map(c => `<div><span>${short(c.date)}</span><span>${esc(c.course)}</span><b>${c.strokes}${c.par ? ` <small>${vs(c)}</small>` : ""}</b>${c.putts != null ? `<small>${c.putts} putts</small>` : "<small></small>"}</div>`).join("")}</div>` : ""}
+    ${!C.length && R.length ? `<div class="glist">${R.slice(0, 8).map(r => `<div><span>${short(r.date)}</span><span>${esc(r.name || "Golf")}</span><b>${r.km != null ? String(r.km).replace(".", ",") + " km" : ""}</b><small>${r.min ? Math.floor(r.min / 60) + "h " + String(r.min % 60).padStart(2, "0") + "m" : ""}${r.steps ? " · " + num(r.steps) + " pasos" : ""}</small></div>`).join("")}</div>` : ""}
+    ${golfData.note ? `<div class="note" style="margin-top:8px">${esc(golfData.note)}</div>` : ""}</div>`;
+}
+
 /* Copia local del último panel de hoy: al abrir la app se muestra al instante
  * (Garmin + el servidor dormido pueden tardar varios segundos) y se refresca por detrás. */
-const CK = "nt_garmin_cache";
+const CK = "nt_garmin_cache" + (WHO === "p1" ? "" : "_" + WHO);
 function readCache(dt){ try{ const c = JSON.parse(localStorage.getItem(CK)); return c && c.date === dt && c.data ? c : null; }catch(e){ return null; } }
 function writeCache(dt, j){ try{ localStorage.setItem(CK, JSON.stringify({date: dt, t: Date.now(), data: j})); }catch(e){} }
 function stamp(t, stale){ $("who").textContent = "Panel Garmin · " + (stale ? "datos de las " : "actualizado ") + clock(t); }
@@ -724,6 +792,7 @@ async function load(silent){
     if(resp.status === 401) throw new Error("Necesitas el PIN de acceso: ábrelo primero desde la pantalla de comida y vuelve.");
     const j = await resp.json().catch(() => ({}));
     if(my !== seq) return;
+    if(!resp.ok && j.code === "NOKEY"){ $("root").innerHTML = setupHtml(); bindSetup(); return; }
     if(!resp.ok) throw new Error(j.error || ("Error " + resp.status));
     const txt = JSON.stringify(j), had = shownDate === date;
     if(date === todayS) writeCache(date, j);

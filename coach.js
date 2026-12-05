@@ -352,7 +352,7 @@ function weekStats(g, prof) {
 }
 
 /* ---------- API para el servidor ---------- */
-function analyze(g, prof) {
+function analyze(g, prof, opts) {
   applyMuscle(g, prof);
   const jr = (prof && prof.journal) || {}, log = (prof && prof.log) || {};
   g.trend.forEach(d => { const n = dayNutrition(log[d.date]); d.kcalIn = n ? r0(n.kcal) : null; d.protIn = n ? r0(n.prot) : null; });
@@ -360,7 +360,7 @@ function analyze(g, prof) {
   const ins = insights(g.trend, prof);
   const pl = plan(g, alertList);
   // el plan del día es el entrenamiento de gimnasio que toca (el esfuerzo objetivo se mantiene)
-  if (pl) { const gp = gymPlan(g, prof, pl, alertList); pl.gym = gp; pl.title = gp.title; pl.detail = gp.detail; pl.reasons = gp.reasons; }
+  if (pl && !(opts && opts.ppl === false)) { const gp = gymPlan(g, prof, pl, alertList); pl.gym = gp; pl.title = gp.title; pl.detail = gp.detail; pl.reasons = gp.reasons; }
   const journal = {};
   g.trend.forEach(d => { if (jr[d.date]) journal[d.date] = jr[d.date]; });
   return { alerts: alertList, insights: ins, plan: pl, journal, tags: TAGS };

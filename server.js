@@ -28,6 +28,18 @@ const garminwrite = require("./garminwrite");
 const trainer = require("./trainer");
 const trails = require("./trails");
 const webpush = require("./webpush");
+const { AsyncLocalStorage } = require("async_hooks");
+
+/* ---------- personas con Garmin ----------
+ * Cada pedido al panel dice de quién es (header x-nt-user o ?u=). Todo lo de Garmin
+ * (lectura, envío al reloj, fuerza, senderos) usa la clave y el token de esa persona. */
+const PEOPLE = { p1: "Nico", p4: "Jaime" };
+const ctx = new AsyncLocalStorage();
+const PID = () => (ctx.getStore() && ctx.getStore().pid) || "p1";
+const me = () => { const id = PID(); if (!state.profiles[id]) state.profiles[id] = freshProfile(PEOPLE[id] || id); return state.profiles[id]; };
+const gkeyOf = id => id === "p1" ? (process.env.GARMIN_API_KEY || (state.gkeys || {}).p1 || "") : ((state.gkeys || {})[id] || "");
+const gtokOf = id => id === "p1" ? (process.env.GARMIN_OAUTH1 || state.gtoken || "") : ((state.gtokens || {})[id] || "");
+const asPerson = (id, fn) => ctx.run({ pid: PEOPLE[id] ? id : "p1" }, fn);
 
 const PORT = process.env.PORT || 3210;
 const ROOT = __dirname;
@@ -42,7 +54,7 @@ const USE_UPSTASH = !!(UP_URL && UP_TOKEN);
 function freshProfile(name) {
   return { name, log: {}, settings: { goal: 2000, gprot: null, gcarb: null } };
 }
-let state = { v: 2, key: "", coach: {}, profiles: { p1: freshProfile("Nico"), p2: freshProfile("Chris"), p3: freshProfile("Mamá") } };
+let state = { v: 2, key: "", coach: {}, profiles: { p1: freshProfile("Nico"), p2: freshProfile("Chris"), p3: freshProfile("Mamá"), p4: freshProfile("Jaime") } };
 
 async function loadState() {
   if (USE_UPSTASH) {
@@ -129,7 +141,19 @@ function applyOp(op) {
   } else if (op.t === "gtoken" && typeof op.token === "string") {
     // token OAuth1 de Garmin para enviar rutinas/recorridos: queda solo en el servidor
     const tk = op.token.trim();
-    if (!tk) delete state.gtoken; else if (garminwrite.parseToken(tk)) state.gtoken = tk;
+    const who = PEOPLE[op.pid] ? op.pid : "p1";
+    if (who === "p1") { if (!tk) delete state.gtoken; else if (garminwrite.parseToken(tk)) state.gtoken = tk; }
+    else { state.gtokens = state.gtokens || {}; if (!tk) delete state.gtokens[who]; else if (garminwrite.parseToken(tk)) state.gtokens[who] = tk; }
+  } else if (op.t === "gkey" && typeof op.key === "string" && PEOPLE[op.pid]) {
+    state.gkeys = state.gkeys || {};
+    const k = op.key.trim().slice(0, 400);
+    if (!k) delete state.gkeys[op.pid]; else state.gkeys[op.pid] = k;
+  } else if (op.t === "routines" && PEOPLE[op.pid] && Array.isArray(op.routines)) {
+    state.profiles[op.pid] = state.profiles[op.pid] || freshProfile(PEOPLE[op.pid]);
+    state.profiles[op.pid].routines = op.routines.slice(0, 20).map(r => ({
+      id: String(r.id || Date.now()).slice(0, 24), titulo: String(r.titulo || "Rutina").slice(0, 40),
+      ejercicios: trainer.clean(r.ejercicios).map(e => Object.assign(e, { nota: "" }))
+    }));
   } else if (op.t === "key" && typeof op.key === "string" && op.key.trim()) {
     state.key = op.key.trim();
   } else if (op.t === "check" && op.date && op.key && state.coach[op.date]) {
@@ -180,13 +204,14 @@ function publicState() {
     hasKey: !!aiKey(),
     hasGarmin: garmin.enabled(),
     hasGarminWrite: garminwrite.enabled(),
+    garminPeople: Object.fromEntries(Object.keys(PEOPLE).map(id => [id, { read: !!gkeyOf(id), write: !!garminwrite.parseToken(gtokOf(id)) }])),
     rev: rev()
   };
 }
 
 /* lo que Nico lleva comido en una fecha + sus metas (tarjeta "Comida" del panel Garmin) */
 function dayFood(date) {
-  const pr = state.profiles.p1 || freshProfile("Nico");
+  const pr = me();
   const n = coach.dayNutrition(pr.log[date]);
   const c = state.coach[date] && state.coach[date].nutricion;
   const r = v => Math.round(v || 0);
@@ -403,7 +428,7 @@ function coachAsk(body, cb) {
   if (!garmin.enabled()) return cb({ status: 400, error: "Falta GARMIN_API_KEY en el servidor." });
   const msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-8);
   if (!msgs.length) return cb({ status: 400, error: "Falta la pregunta." });
-  const date = validDate(body.date), prof = state.profiles.p1;
+  const date = validDate(body.date), prof = me();
   Promise.all([garmin.getDay(date), weather.summaryText()]).then(([g, wx]) => {
     const ex = coach.analyze(g, prof);
     const transcript = msgs.map(m => (m.role === "user" ? "Nico: " : "Coach: ") + String(m.text || "").slice(0, 600)).join("\n");
@@ -416,9 +441,9 @@ const weeklyCache = new Map();
 function weekly(date, refresh, cb) {
   if (!garmin.enabled()) return cb({ status: 400, error: "Falta GARMIN_API_KEY en el servidor." });
   date = validDate(date);
-  const key = date + ":" + Math.floor(Date.now() / (6 * 3600e3));
+  const key = PID() + ":" + date + ":" + Math.floor(Date.now() / (6 * 3600e3));
   if (!refresh && weeklyCache.has(key)) return cb(null, weeklyCache.get(key));
-  const prof = state.profiles.p1;
+  const prof = me();
   garmin.getDay(date).then(g => {
     const stats = coach.weekStats(g, prof);
     const prompt = COACH_PROMPT + `
@@ -503,23 +528,24 @@ function chat(body, cb) {
   const MENU = "\n\nEl usuario te mandó una FOTO DE LA CARTA de un restaurante. Lee los platos de la carta y elige las 2-3 opciones que mejor calzan con lo que le queda hoy (calorías y proteína) y con sus gustos. Ponlas en \"sugerencias\" con kcal y macros estimados para la porción típica del restaurante, y en \"receta\" una frase corta de por qué conviene o cómo pedirla (ej: salsa aparte). \"comidas\" debe ir vacío. Si la foto no es una carta, dilo en \"respuesta\".";
   const send = garminCtx => askAI(Object.assign({ prompt: build(garminCtx) + (img ? MENU : ""), maxTokens: 2200, fast: !img }, img ? { image: img, mediaType: body.mediaType || "image/jpeg" } : {}), cb);
   // Nico: la IA también ve su recuperación, sueño y entrenos para recomendar comida con criterio
-  if (body.pid === "p1" && garmin.enabled()) {
+  if (PEOPLE[body.pid] && gkeyOf(body.pid)) {
     const date = validDate(body.date);
-    return garmin.getDay(date)
-      .then(g => send("\n\n" + coach.contextText(g, state.profiles.p1, coach.analyze(g, state.profiles.p1)) +
+    return asPerson(body.pid, () => garmin.getDay(date)
+      .then(g => send("\n\n" + coach.contextText(g, me(), coach.analyze(g, me(), { ppl: PID() === "p1" })) +
         "\nSi recomiendas comida, ajústala a este estado (entrenó, recuperación, gasto calórico)."))
-      .catch(() => send(""));
+      .catch(() => send("")));
   }
   send("");
 }
 
 /* ---------- entrenador: rutina PPL del día y envío al reloj ---------- */
-garminwrite.setTokenSource(() => process.env.GARMIN_OAUTH1 || state.gtoken || "");
+garminwrite.setTokenSource(() => gtokOf(PID()));
+garmin.setKeySource(() => gkeyOf(PID()));
 
 function workoutPlan(body, cb) {
   const day = trainer.DAYS.includes(body.day) || body.day === "custom" ? body.day : null;
   if (!day) return cb({ status: 400, error: "Elige Push, Pull, Pierna o Personalizado." });
-  const prof = state.profiles.p1, date = validDate(body.date);
+  const prof = me(), date = validDate(body.date);
   const pedido = typeof body.pedido === "string" ? body.pedido.trim().slice(0, 300) : "";
   const bw = trainer.meOf(prof); // peso corporal + marcas (calibran los pesos de referencia)
   const done = (planObj, ai, why) => cb(null, { plan: planObj, ai, why: why || null, catalog: trainer.publicCatalog(), me: bw, hasGarminWrite: garminwrite.enabled() });
@@ -552,13 +578,15 @@ async function fetchSets(id) {
   if (garminwrite.enabled()) { try { return await garminwrite.call("GET", p); } catch (e) {} }
   return garmin.enabled() ? garmin.raw(p).catch(() => null) : null;
 }
-let realAt = 0;
+const realAt = {};
 async function syncRealSets() {
-  if (Date.now() - realAt < 10 * 60e3 || (!garmin.enabled() && !garminwrite.enabled())) return;
-  realAt = Date.now();
+  if (Date.now() - (realAt[PID()] || 0) < 10 * 60e3 || (!garmin.enabled() && !garminwrite.enabled())) return;
+  realAt[PID()] = Date.now();
   const g = await garmin.getDay(todayCL()).catch(() => null);
   const acts = ((g && g.activities) || []).filter(a => a.id && a.start && (a.type === "strength_training" || a.sets > 0)).slice(0, 30);
-  const R = state.realSets = state.realSets || {};
+  const P = me();
+  if (PID() === "p1" && state.realSets && !P.realSets) { P.realSets = state.realSets; delete state.realSets; }
+  const R = P.realSets = P.realSets || {};
   let changed = false, n = 0;
   for (const a of acts) {
     if (R[a.id] || n >= 12) continue;
@@ -587,7 +615,7 @@ function nextLoad(id, last) {
   return { kg: last.kg, reps: Math.min(hi, minReps + 1), why: "suma una rep por serie antes de subir" };
 }
 function strengthHistory() {
-  const out = {}, R = state.realSets || {};
+  const out = {}, R = me().realSets || (PID() === "p1" && state.realSets) || {};
   // reales
   Object.values(R).forEach(a => {
     const by = {};
@@ -600,7 +628,7 @@ function strengthHistory() {
     });
   });
   // planificadas (solo ejercicios sin series reales)
-  const w = (state.profiles.p1 && state.profiles.p1.workouts) || [];
+  const w = me().workouts || [];
   w.forEach(x => (x.items || []).forEach(e => {
     const kg = Number(e.kg); if (!(kg > 0) || (out[e.id] && out[e.id].src === "real")) return;
     const o = out[e.id] = out[e.id] || { id: e.id, label: (trainer.CATALOG[e.id] && trainer.CATALOG[e.id].label) || e.label || e.id, src: "plan", days: {} };
@@ -632,7 +660,7 @@ function clNow() {
   return { date: parts.year + "-" + parts.month + "-" + parts.day, min: Number(parts.hour) * 60 + Number(parts.minute) };
 }
 async function morningMsg(date) {
-  const prof = state.profiles.p1, f = dayFood(date);
+  const prof = me(), f = dayFood(date);
   let g = null, ex = null;
   try { g = await garmin.getDay(date); ex = coach.analyze(g, prof); } catch (e) { if (!garmin.enabled()) g = null; else throw e; }
   const bits = [];
@@ -644,7 +672,7 @@ async function morningMsg(date) {
   const plan = ex && ex.plan ? "Hoy: " + ex.plan.title + "." : "";
   const food = "Meta " + f.goal.toLocaleString("es-CL") + " kcal" + (f.gprot ? " y " + f.gprot + " g de proteína" : "") + ".";
   const r = g && g.recovery && g.recovery.score;
-  return { title: (r == null ? "☀️" : r >= 67 ? "🟢" : r >= 34 ? "🟡" : "🔴") + " Buenos días, Nico", body: [bits.join(" · ") + (bits.length ? "." : ""), plan, food].filter(Boolean).join(" "), url: "/garmin.html", tag: "atlas-morning" };
+  return { title: (r == null ? "☀️" : r >= 67 ? "🟢" : r >= 34 ? "🟡" : "🔴") + " Buenos días, " + (PEOPLE[PID()] || ""), body: [bits.join(" · ") + (bits.length ? "." : ""), plan, food].filter(Boolean).join(" "), url: "/garmin.html", tag: "atlas-morning" };
 }
 async function pushAll(msg, only) {
   const keys = vapidKeys(), list = state.push || [];
@@ -670,8 +698,8 @@ async function pushTick() {
   if (!due.length) return;
   pushBusy = true;
   try {
-    const msg = await morningMsg(now.date);
-    for (const x of due) { if (await pushAll(msg, x.sub.endpoint)) x.last = now.date; }
+    const msg = await asPerson("p1", () => morningMsg(now.date));
+    for (const x of due) { const m = (x.pid || "p1") === "p1" ? msg : await asPerson(x.pid, () => morningMsg(now.date)); if (await pushAll(m, x.sub.endpoint)) x.last = now.date; }
     persist();
   } catch (e) { console.error("⚠️ resumen de la mañana: " + e.message); }
   pushBusy = false;
@@ -682,7 +710,7 @@ function pushRoute(p, body, cb) {
   if (p === "/api/push/subscribe") {
     if (!sub || typeof sub.endpoint !== "string" || !/^https:\/\//.test(sub.endpoint) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return cb({ status: 400, error: "Suscripción inválida." });
     const m = /^(\d{1,2}):(\d{2})$/.exec(body.hour || "07:30"), at = m ? Math.min(23 * 60 + 59, Number(m[1]) * 60 + Number(m[2])) : 450;
-    state.push = (state.push || []).filter(x => x.sub.endpoint !== sub.endpoint).concat([{ sub: { endpoint: sub.endpoint, keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) } }, at, last: null }]).slice(-6);
+    state.push = (state.push || []).filter(x => x.sub.endpoint !== sub.endpoint).concat([{ sub: { endpoint: sub.endpoint, keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) } }, at, last: null, pid: PID() }]).slice(-6);
     persist();
     return cb(null, { ok: true, at });
   }
@@ -697,6 +725,35 @@ function pushRoute(p, body, cb) {
   cb({ status: 404, error: "No existe." });
 }
 
+/* ---------- golf: tarjetas de Garmin (si hay token) + rondas desde las actividades ---------- */
+const golfCache = {};
+async function golf() {
+  const hit = golfCache[PID()];
+  if (hit && Date.now() - hit.t < 15 * 60e3) return hit.data;
+  const out = { rounds: [], cards: [], note: null };
+  if (garmin.enabled()) {
+    const g = await garmin.getDay(todayCL()).catch(() => null);
+    out.rounds = ((g && g.activities) || []).filter(a => /golf/.test(a.type || "")).slice(0, 20).map(a => ({
+      date: (a.start || "").slice(0, 10), name: a.name, min: a.duration ? Math.round(a.duration / 60) : null,
+      km: a.distance ? Math.round(a.distance / 100) / 10 : null, steps: a.steps || null, kcal: a.calories ? Math.round(a.calories) : null, avgHr: a.avgHr || null
+    }));
+  }
+  if (garminwrite.enabled()) {
+    try {
+      const s = await garminwrite.call("GET", "/gcs-golfcommunity/api/v2/scorecard/summary?per-page=15&user-locale=es");
+      const L = (s && (s.scorecardSummaries || s.summaries || (Array.isArray(s) ? s : []))) || [];
+      out.cards = L.slice(0, 15).map(c => ({
+        id: c.id, date: String(c.startTime || c.formattedStartTime || "").slice(0, 10), course: c.courseName || c.course || "Cancha",
+        strokes: c.strokes != null ? c.strokes : null, par: c.coursePar != null ? c.coursePar : (c.par != null ? c.par : null),
+        holes: c.holesCompleted || c.holes || null, hcpStrokes: c.handicappedStrokes != null ? c.handicappedStrokes : null,
+        putts: c.totalPutts != null ? c.totalPutts : null
+      })).filter(c => c.strokes);
+    } catch (e) { out.note = "No pude leer las tarjetas de golf de Garmin (" + e.message + ")."; }
+  } else out.note = "Conecta el reloj (token) para ver las tarjetas con golpes por ronda.";
+  golfCache[PID()] = { t: Date.now(), data: out };
+  return out;
+}
+
 /* ---------- senderos: favoritos y caminatas hechas (de Garmin) ---------- */
 const HIKE = /hik|walk|trail|mountain|running/;
 async function trailMarks() {
@@ -706,29 +763,33 @@ async function trailMarks() {
     done = ((g && g.activities) || []).filter(a => a.lat != null && HIKE.test(a.type || ""))
       .map(a => ({ lat: a.lat, lon: a.lon, date: (a.start || "").slice(0, 10), name: a.name, km: a.distance ? Math.round(a.distance / 100) / 10 : null, up: a.elevation != null ? Math.round(a.elevation) : null }));
   }
-  return { fav: Object.values(state.trailFav || {}).sort((a, b) => b.t - a.t), done };
+  return { fav: Object.values(favOf()).sort((a, b) => b.t - a.t), done };
+}
+function favOf() {
+  const P = me();
+  if (PID() === "p1" && state.trailFav && !P.trailFav) { P.trailFav = state.trailFav; delete state.trailFav; }
+  return (P.trailFav = P.trailFav || {});
 }
 function trailFav(b) {
-  const id = String((b && b.id) || "").slice(0, 60);
-  if (!id) return { fav: Object.values(state.trailFav || {}) };
-  state.trailFav = state.trailFav || {};
+  const id = String((b && b.id) || "").slice(0, 60), F = favOf();
+  if (!id) return { fav: Object.values(F) };
   if (b.on) {
-    state.trailFav[id] = { id, name: String(b.name || "Sendero").slice(0, 80), dist: Number(b.dist) || null, start: Array.isArray(b.start) ? b.start.slice(0, 2).map(Number) : null, t: Date.now() };
-    const all = Object.values(state.trailFav).sort((x, y) => y.t - x.t);
-    all.slice(50).forEach(x => delete state.trailFav[x.id]);
-  } else delete state.trailFav[id];
+    F[id] = { id, name: String(b.name || "Sendero").slice(0, 80), dist: Number(b.dist) || null, start: Array.isArray(b.start) ? b.start.slice(0, 2).map(Number) : null, t: Date.now() };
+    const all = Object.values(F).sort((x, y) => y.t - x.t);
+    all.slice(50).forEach(x => delete F[x.id]);
+  } else delete F[id];
   persist();
-  return { fav: Object.values(state.trailFav).sort((x, y) => y.t - x.t) };
+  return { fav: Object.values(F).sort((x, y) => y.t - x.t) };
 }
 
 function workoutSend(body, cb) {
-  const day = trainer.DAYS.includes(body.day) || body.day === "custom" ? body.day : "push";
+  const day = trainer.DAYS.includes(body.day) || body.day === "custom" || body.day === "mine" ? body.day : "push";
   const list = trainer.clean(body.ejercicios);
   if (!list.length) return cb({ status: 400, error: "La rutina no tiene ejercicios." });
   const date = validDate(body.date);
-  const name = (String(body.titulo || "").trim() || (day === "custom" ? "Personalizado" : trainer.TEMPLATES[day].name)).slice(0, 40) + " · " + date.slice(8, 10) + "/" + date.slice(5, 7);
+  const name = (String(body.titulo || "").trim() || (day === "custom" ? "Personalizado" : day === "mine" ? "Mi rutina" : trainer.TEMPLATES[day].name)).slice(0, 40) + " · " + date.slice(8, 10) + "/" + date.slice(5, 7);
   garminwrite.sendWorkout(name, trainer.toGarmin(list), date).then(r => {
-    const prof = state.profiles.p1, w = (prof.workouts = prof.workouts || []);
+    const prof = me(), w = (prof.workouts = prof.workouts || []);
     w.push({ date, day, titulo: name, items: list, garminId: r.workoutId });
     prof.workouts = w.slice(-40);
     persist();
@@ -794,6 +855,9 @@ function sendStatic(req, res, full) {
 
 function readBody(req, res, limit, cb) {
   let size = 0; const chunks = [];
+  // los eventos del cuerpo no heredan la persona del pedido: se la devolvemos al callback
+  const st = ctx.getStore(), done = cb;
+  cb = st ? body => ctx.run(st, () => done(body)) : done;
   req.on("data", c => {
     size += c.length;
     if (size > limit) { req.destroy(); sendJSON(res, 413, { error: "Imagen demasiado grande." }); cb = null; return; }
@@ -813,6 +877,13 @@ const server = http.createServer((req, res) => {
 
   if (p === "/api/push/tick") { pushTick(); return sendJSON(res, 200, { ok: true }); }
   if (p.startsWith("/api/")) {
+    const who = String(req.headers["x-nt-user"] || url.searchParams.get("u") || "p1");
+    return asPerson(who, () => api(req, res, url, p));
+  }
+  serveStatic(req, res, p);
+});
+function api(req, res, url, p) {
+  {
     if (PIN && (req.headers["x-nt-pin"] || "") !== PIN) {
       return sendJSON(res, 401, { error: "PIN requerido", pin: true });
     }
@@ -841,12 +912,12 @@ const server = http.createServer((req, res) => {
       });
     }
     if (p === "/api/garmin" && req.method === "GET") {
-      if (!garmin.enabled()) return sendJSON(res, 400, { error: "Falta la variable GARMIN_API_KEY en el servidor." });
+      if (!garmin.enabled()) return sendJSON(res, 400, PID() === "p1" ? { error: "Falta la variable GARMIN_API_KEY en el servidor." } : { error: "Falta conectar la cuenta de Garmin de " + PEOPLE[PID()] + ".", code: "NOKEY" });
       const date = url.searchParams.get("date") || "";
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return sendJSON(res, 400, { error: "Fecha inválida." });
       const job = url.searchParams.get("view") === "energy"
         ? garmin.getEnergy(date)
-        : garmin.getDay(date).then(g => Object.assign(g, coach.analyze(g, state.profiles.p1), { nutrition: dayFood(date) }));
+        : garmin.getDay(date).then(g => Object.assign(g, coach.analyze(g, me(), { ppl: PID() === "p1" }), { nutrition: dayFood(date), who: { pid: PID(), name: PEOPLE[PID()] } }));
       return job.then(d => sendJSON(res, 200, d))
         .catch(e => sendJSON(res, 502, { error: e.message || "No se pudo consultar Garmin." }));
     }
@@ -889,6 +960,8 @@ const server = http.createServer((req, res) => {
     const reply = (err, ok) => err ? sendJSON(res, err.status || 500, { error: err.error, code: err.code || null }) : sendJSON(res, 200, ok);
     if (p === "/api/workout/plan" && req.method === "POST") return readBody(req, res, 32 * 1024, b => workoutPlan(b, reply));
     if (p === "/api/workout/send" && req.method === "POST") return readBody(req, res, 64 * 1024, b => workoutSend(b, reply));
+    if (p === "/api/workout/catalog" && req.method === "GET") return reply(null, { catalog: trainer.publicCatalog(), routines: me().routines || [], me: trainer.meOf(me()), hasGarminWrite: garminwrite.enabled(), who: { pid: PID(), name: PEOPLE[PID()] } });
+    if (p === "/api/golf" && req.method === "GET") return golf().then(g => reply(null, g), e => reply({ status: 502, error: e.message }));
     if (p === "/api/push/key" && req.method === "GET") return pushRoute(p, null, reply);
     if (p.startsWith("/api/push/") && req.method === "POST") return readBody(req, res, 16 * 1024, b => pushRoute(p, b, reply));
     if (p === "/api/strength" && req.method === "GET") return syncRealSets().catch(e => console.error("⚠️ series reales: " + e.message)).then(() => reply(null, strengthHistory()));
@@ -914,14 +987,15 @@ const server = http.createServer((req, res) => {
     if (p === "/api/trail/send" && req.method === "POST") return readBody(req, res, 1024 * 1024, b => trailSend(b, reply));
     return sendJSON(res, 404, { error: "No existe" });
   }
-
+}
+function serveStatic(req, res, p) {
   // estático
   let file = p === "/" ? "/index.html" : p;
   file = path.normalize(file).replace(/^(\.\.[\\/])+/, "");
   const full = path.join(PUBLIC, file);
   if (!full.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
   sendStatic(req, res, full);
-});
+}
 
 (async function main() {
   try {
@@ -930,6 +1004,7 @@ const server = http.createServer((req, res) => {
       state = raw;
       state.coach = state.coach || {};
       if (!state.profiles.p3) state.profiles.p3 = freshProfile("Mamá");
+      if (!state.profiles.p4) state.profiles.p4 = freshProfile("Jaime");
       // renombrar los nombres por defecto antiguos
       if (state.profiles.p1 && state.profiles.p1.name === "Yo") state.profiles.p1.name = "Nico";
       if (state.profiles.p2 && state.profiles.p2.name === "Hermano") state.profiles.p2.name = "Chris";

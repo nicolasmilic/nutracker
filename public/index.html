@@ -16,7 +16,7 @@
 <title>ATLAS — Comida</title>
 <script>
 /* Nico abre ATLAS directo en su panel: se decide antes de cargar la página (sin esperar al servidor) */
-try{ if(localStorage.getItem("nt_pid") === "p1" && localStorage.getItem("nt_panel") === "1" && !/[?&]home\b/.test(location.search) && !location.hash.includes("mock")) location.replace("/garmin.html"); }catch(e){}
+try{ if(["p1","p4"].includes(localStorage.getItem("nt_pid")) && localStorage.getItem("nt_panel") === "1" && !/[?&]home\b/.test(location.search) && !location.hash.includes("mock")) location.replace(localStorage.getItem("nt_pid") === "p4" ? "/garmin.html?u=p4" : "/garmin.html"); }catch(e){}
 </script>
 <style>
   :root{
@@ -975,6 +975,9 @@ try{ const q = JSON.parse(localStorage.getItem("nt_queue2")); if(Array.isArray(q
 
 if(!state.profiles.p3) state.profiles.p3 = freshProfile("Mamá");
 let pid = localStorage.getItem("nt_pid") || "p1";
+// quién tiene panel Garmin: Nico (clave en el servidor) y Jaime (conecta su cuenta desde su panel)
+const hasPanel = () => pid === "p1" ? !!state.hasGarmin : pid === "p4";
+const panelUrl = () => pid === "p4" ? "/garmin.html?u=p4" : "/garmin.html";
 if(!state.profiles[pid]) pid = "p1";
 let viewDate = todayStr();
 let pending = null;    // resultado de análisis aún no agregado
@@ -1214,7 +1217,8 @@ function render(){
   renderFreq();
   renderWeek();
   renderStrip();
-  document.body.classList.toggle("haspanel", pid === "p1" && !!state.hasGarmin);
+  document.body.classList.toggle("haspanel", hasPanel());
+  document.querySelectorAll(".tabbar .pnl, #garminLink").forEach(a => { a.href = panelUrl() + (a.getAttribute("href").includes("#entrenador") ? "#entrenador" : ""); });
 
   // anillo de calorías
   countTo($("sumKcal"), Math.round(tot.k));
@@ -1240,7 +1244,7 @@ function render(){
   setMacro(tot.f, gf, "sumFat", "goalFat", "barFat");
 
   renderCoach(coach);
-  $("garminLink").style.display = (pid === "p1" && state.hasGarmin) ? "flex" : "none";
+  $("garminLink").style.display = hasPanel() ? "flex" : "none";
 
   const wrap = $("entries");
   if(!es.length){
@@ -2298,7 +2302,7 @@ function renderWho(){
     localStorage.setItem("nt_pid", pid);
     close("ovWho");
     render();
-    if(pid === "p1" && state.hasGarmin && !MOCK) location.replace("/garmin.html");
+    if(hasPanel() && (pid === "p1" || (state.garminPeople && state.garminPeople.p4 && state.garminPeople.p4.read)) && !MOCK) location.replace(panelUrl());
   });
 }
 
@@ -2314,7 +2318,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 let launchChecked = new URLSearchParams(location.search).has("home");
 function goGarminOnLaunch(){
   if(launchChecked || MOCK) return;
-  if(pid === "p1" && state.hasGarmin && localStorage.getItem("nt_pid")){ launchChecked = true; location.replace("/garmin.html"); }
+  if(hasPanel() && (pid === "p1" || (state.garminPeople && state.garminPeople.p4 && state.garminPeople.p4.read)) && localStorage.getItem("nt_pid")){ launchChecked = true; location.replace(panelUrl()); }
   else if(localStorage.getItem("nt_pid") && state.hasGarmin !== undefined && navigator.onLine) launchChecked = true;
 }
 goGarminOnLaunch();
