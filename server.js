@@ -288,7 +288,9 @@ function askAI(req, cb) {
   return callOpenAI(key, req, cb);
 }
 
-function apiRequest(opts, body, extractText, cb, timeoutMs) {
+function apiRequest(opts, body, extractText, cb0, timeoutMs) {
+  // una sola respuesta: al vencer el timeout, req.destroy() dispara además "error" (socket hang up)
+  let done = false; const cb = (e, o) => { if (!done) { done = true; cb0(e, o); } };
   const req = https.request(opts, resp => {
     let data = "";
     resp.on("data", c => data += c);
@@ -350,14 +352,14 @@ function callGemini(key, r, cb, model, noThink) {
       // algunos modelos rechazan thinkingConfig con un 400 genérico ("invalid argument"):
       // reintentar el mismo modelo sin esa opción
       if (gc.thinkingConfig && /Error 400/.test(err.error || "") && !/API key/i.test(err.error || "")) return callGemini(key, r, cb, model, true);
+      // la búsqueda en Google tiene una cuota diaria aparte (chica en el plan gratis) y a veces es lenta:
+      // si se agotó o tardó, responder igual con lo que sabe el modelo y avisarlo
+      if (r.search && (err.status === 504 || /429/.test(err.error || ""))) { r.search = false; r.noSearch = true; r._tried = []; return callGemini(key, r, cb); }
       // congestionado / lento / cuota: probar el otro modelo una vez
       const other = model === LITE ? FLASH : LITE;
       if ((err.status === 504 || /50[03]|429/.test(err.error || "")) && !r._tried.includes(other)) {
         return callGemini(key, r, cb, other);
       }
-      // la búsqueda en Google tiene una cuota diaria aparte (chica en el plan gratis):
-      // si se agotó, responder igual con lo que sabe el modelo y avisarlo
-      if (r.search && /429/.test(err.error || "")) { r.search = false; r.noSearch = true; r._tried = []; return callGemini(key, r, cb); }
     }
     cb(err, ok);
   }, r.fast ? 25000 : 60000);
