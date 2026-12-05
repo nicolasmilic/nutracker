@@ -114,12 +114,12 @@ async function summaryText() {
 
 /* clima en un punto y altura dados (Open-Meteo corrige la temperatura por la altura) */
 const spotCache = new Map();
-async function spot(lat, lon, ele) {
-  const key = [lat.toFixed(2), lon.toFixed(2), Math.round(ele / 100)].join(",");
+async function spot(lat, lon, ele, tz) {
+  const key = [lat.toFixed(2), lon.toFixed(2), Math.round(ele / 100), tz || ""].join(",");
   const hit = spotCache.get(key);
   if (hit && Date.now() - hit.t < 60 * 60e3) return hit.data;
   const j = await getJson("https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(4) + "&longitude=" + lon.toFixed(4) + "&elevation=" + Math.round(ele) +
-    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&forecast_days=7&timezone=" + encodeURIComponent(TZ));
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&forecast_days=7&timezone=" + encodeURIComponent(tz || TZ));
   const d = j.daily || {};
   const days = (d.time || []).map((t, i) => {
     const [ic, txt] = describe(d.weather_code[i], true);

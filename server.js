@@ -24,6 +24,7 @@ const zlib = require("zlib");
 const garmin = require("./garmin");
 const coach = require("./coach");
 const weather = require("./weather");
+const tripLib = require("./trip");
 const garminwrite = require("./garminwrite");
 const trainer = require("./trainer");
 const trails = require("./trails");
@@ -312,7 +313,8 @@ function callAnthropic(key, r, cb) {
   const content = [];
   if (r.image) content.push({ type: "image", source: { type: "base64", media_type: r.mediaType || "image/jpeg", data: r.image } });
   content.push({ type: "text", text: r.prompt });
-  const body = JSON.stringify({ model: "claude-sonnet-5", max_tokens: r.maxTokens || 1200, messages: [{ role: "user", content }] });
+  const body = JSON.stringify(Object.assign({ model: "claude-sonnet-5", max_tokens: r.maxTokens || 1200, messages: [{ role: "user", content }] },
+    r.search ? { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 4 }] } : {}));
   apiRequest({
     hostname: "api.anthropic.com", path: "/v1/messages", method: "POST",
     headers: {
@@ -332,7 +334,7 @@ function callGemini(key, r, cb, model, noThink) {
   parts.push({ text: r.prompt });
   const gc = { maxOutputTokens: 4000 };
   if (r.fast && !noThink) gc.thinkingConfig = { thinkingBudget: 0 };
-  const body = JSON.stringify({ contents: [{ parts }], generationConfig: gc });
+  const body = JSON.stringify(Object.assign({ contents: [{ parts }], generationConfig: gc }, r.search ? { tools: [{ google_search: {} }] } : {}));
   r._tried = (r._tried || []).concat(model);
   apiRequest({
     hostname: "generativelanguage.googleapis.com",
@@ -672,7 +674,8 @@ async function morningMsg(date) {
   const plan = ex && ex.plan ? "Hoy: " + ex.plan.title + "." : "";
   const food = "Meta " + f.goal.toLocaleString("es-CL") + " kcal" + (f.gprot ? " y " + f.gprot + " g de proteína" : "") + ".";
   const r = g && g.recovery && g.recovery.score;
-  return { title: (r == null ? "☀️" : r >= 67 ? "🟢" : r >= 34 ? "🟡" : "🔴") + " Buenos días, " + (PEOPLE[PID()] || ""), body: [bits.join(" · ") + (bits.length ? "." : ""), plan, food].filter(Boolean).join(" "), url: "/garmin.html", tag: "atlas-morning" };
+  const td = tripLib.todayOf(tripState), tl = td ? tripMorning(td) : "";
+  return { title: (r == null ? "☀️" : r >= 67 ? "🟢" : r >= 34 ? "🟡" : "🔴") + " Buenos días, " + ((state.profiles[PID()] || {}).name || PEOPLE[PID()] || ""), body: [tl, bits.join(" · ") + (bits.length ? "." : ""), plan, food].filter(Boolean).join(" "), url: td ? "/viaje.html" : "/garmin.html", tag: "atlas-morning" };
 }
 async function pushAll(msg, only) {
   const keys = vapidKeys(), list = state.push || [];
@@ -693,7 +696,7 @@ let pushBusy = false;
 async function pushTick() {
   const list = state.push || [];
   if (pushBusy || !list.length) return;
-  const now = clNow();
+  const td = tripLib.todayOf(tripState), now = td ? tripLib.localNow(td.tz) : clNow();
   const due = list.filter(x => x.last !== now.date && now.min >= x.at && now.min < 12 * 60);
   if (!due.length) return;
   pushBusy = true;
@@ -723,6 +726,194 @@ function pushRoute(p, body, cb) {
       .catch(e => cb({ status: 502, error: e.message || "No se pudo enviar." }));
   }
   cb({ status: 404, error: "No existe." });
+}
+
+/* ================= viaje: itinerario ajustable (planillas + ediciones en la app) ================= */
+const TRIP_FILE = path.join(process.env.DATA_DIR || ROOT, "data-trip.json");
+let tripState = null, tripTimer = null;
+async function loadTrip() {
+  try {
+    if (USE_UPSTASH) {
+      const r = await fetch(UP_URL + "/get/nutracker_trip", { headers: { Authorization: "Bearer " + UP_TOKEN } });
+      const j = await r.json(); return j.result ? JSON.parse(j.result) : null;
+    }
+    return JSON.parse(fs.readFileSync(TRIP_FILE, "utf8"));
+  } catch (e) { return null; }
+}
+function saveTrip() {
+  tripState.rev = (tripState.rev || 0) + 1;
+  clearTimeout(tripTimer);
+  tripTimer = setTimeout(() => {
+    const body = JSON.stringify(tripState);
+    if (USE_UPSTASH) fetch(UP_URL + "/set/nutracker_trip", { method: "POST", headers: { Authorization: "Bearer " + UP_TOKEN }, body })
+      .then(r => { if (!r.ok) console.error("⚠️ Upstash viaje " + r.status); }).catch(e => console.error("⚠️ Upstash viaje: " + e.message));
+    else { fs.writeFileSync(TRIP_FILE + ".tmp", body); fs.renameSync(TRIP_FILE + ".tmp", TRIP_FILE); }
+  }, 200);
+}
+function tripPublic() {
+  if (!tripState || !tripState.days) return { days: [], docs: (tripState && tripState.docs) || [] };
+  const t = tripLib.todayOf(tripState);
+  return { docs: tripState.docs || [], days: tripState.days, reminders: tripState.reminders, musts: tripState.musts, tips: tripState.tips, files: tripState.files, updated: tripState.updated, rev: tripState.rev, today: t ? t.date : null };
+}
+/* la planilla manda: reemplaza el viaje, pero conserva lo marcado como hecho/visto y los recordatorios creados en la app */
+async function tripImport(body) {
+  const files = (Array.isArray(body.files) ? body.files : []).slice(0, 4);
+  if (!files.length) throw new Error("Sube al menos una planilla .xlsx.");
+  const parsed = tripLib.parseBooks(files.map(f => Buffer.from(String(f.data || ""), "base64")));
+  const old = tripState || {};
+  const geo = await tripLib.geocode(parsed.days, old.geo || {});
+  const rk = r => tripLib.norm(r.what).slice(0, 60) + "|" + (r.for || r.date || "");
+  const done = new Set((old.reminders || []).filter(r => r.done).map(rk));
+  parsed.reminders.forEach(r => { if (done.has(rk(r))) r.done = true; });
+  (old.reminders || []).filter(r => r.src === "app").forEach(r => parsed.reminders.push(r));
+  const seen = new Set((old.musts || []).filter(m => m.seen).map(m => tripLib.norm(m.what)));
+  parsed.musts.forEach(m => { if (seen.has(tripLib.norm(m.what))) m.seen = true; });
+  tripState = Object.assign(parsed, { docs: old.docs || [], geo, ai: {}, files: files.map(f => String(f.name || "planilla.xlsx").slice(0, 80)), updated: new Date().toISOString(), rev: old.rev || 0 });
+  saveTrip();
+  return tripPublic();
+}
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+async function tripOp(op) {
+  if (!tripState || !tripState.days) throw new Error("Primero importa el itinerario.");
+  op = op || {};
+  const D = tripState.days, A = tripLib.addDays;
+  if (op.t === "day") {
+    const day = D.find(d => d.date === op.date); if (!day) throw new Error("Ese día no está en el viaje.");
+    const f = op.fields || {};
+    ["city", "country", "plan", "move", "tips", "hotel", "note"].forEach(k => { if (typeof f[k] === "string") day[k] = f[k].trim().slice(0, 1500); });
+    day.edited = true;
+    if (typeof f.city === "string") await tripLib.geocode([day], tripState.geo);
+  } else if (op.t === "shift" && ISO.test(op.from || "")) {
+    // correr el itinerario desde un día: +N deja días libres; −N acorta los días anteriores
+    const by = Math.max(-7, Math.min(14, Math.round(Number(op.by) || 0)));
+    if (by) {
+      const prev = D.filter(d => d.date < op.from).pop();
+      const before = D.filter(d => d.date < A(op.from, Math.min(0, by)));
+      const after = D.filter(d => d.date >= op.from).map(d => Object.assign(d, { date: A(d.date, by) }));
+      const fill = [];
+      for (let i = 0; i < by; i++) {
+        const s = prev || after[0] || {};
+        fill.push({ date: A(op.from, i), country: s.country || "", city: s.city || "", plan: "Día libre (ajuste del itinerario)", move: "", book: "", tips: "", hotel: s.hotel || "", lat: s.lat, lon: s.lon, tz: s.tz, cc: s.cc, edited: true });
+      }
+      tripState.days = before.concat(fill, after);
+      tripState.days.forEach((d, i) => { d.n = i + 1; });
+      (tripState.reminders || []).forEach(r => { if (r.src !== "reservas" && r.for && r.for >= op.from) { r.for = A(r.for, by); if (r.date) r.date = A(r.date, by); } });
+    }
+  } else if (op.t === "rem") {
+    const r = (tripState.reminders || []).find(r => r.id === op.id); if (r) r.done = !!op.done;
+  } else if (op.t === "rem_add" && ISO.test(op.date || "") && String(op.what || "").trim()) {
+    tripState.reminders.push({ id: "a" + Date.now().toString(36), date: op.date, what: String(op.what).trim().slice(0, 200), for: ISO.test(op.for || "") ? op.for : "", note: String(op.note || "").slice(0, 200), src: "app", done: false });
+  } else if (op.t === "rem_del") {
+    tripState.reminders = tripState.reminders.filter(r => !(r.id === op.id && r.src === "app"));
+  } else if (op.t === "must") {
+    const m = (tripState.musts || []).find(m => m.what === op.what); if (m) m.seen = !!op.seen;
+  } else throw new Error("Operación inválida.");
+  saveTrip();
+  return tripPublic();
+}
+/* ---------- documentos: pasaportes, visas, QR, reservas (se comparten entre perfiles) ---------- */
+const DOC_DIR = path.join(process.env.DATA_DIR || ROOT, "data-docs");
+const DOC_MAX = 720 * 1024;                       // binario; en base64 queda bajo el MB de Upstash
+const DOC_MIME = /^(image\/(jpeg|png|webp)|application\/pdf)$/;
+async function docPut(id, data) {
+  if (USE_UPSTASH) {
+    const r = await fetch(UP_URL + "/set/nutracker_doc_" + id, { method: "POST", headers: { Authorization: "Bearer " + UP_TOKEN }, body: data });
+    if (!r.ok) throw new Error("No se pudo guardar (Upstash " + r.status + ").");
+  } else { fs.mkdirSync(DOC_DIR, { recursive: true }); fs.writeFileSync(path.join(DOC_DIR, id), data); }
+}
+async function docGet(id) {
+  if (USE_UPSTASH) { const r = await fetch(UP_URL + "/get/nutracker_doc_" + id, { headers: { Authorization: "Bearer " + UP_TOKEN } }); const j = await r.json(); return j.result || null; }
+  try { return fs.readFileSync(path.join(DOC_DIR, id), "utf8"); } catch (e) { return null; }
+}
+async function docDel(id) {
+  if (USE_UPSTASH) await fetch(UP_URL + "/del/nutracker_doc_" + id, { method: "POST", headers: { Authorization: "Bearer " + UP_TOKEN } }).catch(() => {});
+  else try { fs.unlinkSync(path.join(DOC_DIR, id)); } catch (e) {}
+}
+const docMeta = b => {
+  const o = {};
+  if (typeof b.title === "string") o.title = b.title.trim().slice(0, 80) || "Documento";
+  if (["id", "visa", "qr", "res", "salud", "otro"].includes(b.kind)) o.kind = b.kind;
+  if (typeof b.who === "string") o.who = b.who.trim().slice(0, 40);
+  if ("from" in b) o.from = ISO.test(b.from || "") ? b.from : "";
+  if ("to" in b) o.to = ISO.test(b.to || "") ? b.to : "";
+  if (typeof b.country === "string") o.country = b.country.trim().slice(0, 40);
+  if (typeof b.note === "string") o.note = b.note.trim().slice(0, 300);
+  return o;
+};
+async function docRoute(p, b) {
+  tripState = tripState || { days: [], reminders: [], musts: [], tips: [] };
+  const D = (tripState.docs = tripState.docs || []);
+  if (p === "/api/doc/add") {
+    const mime = String(b.mime || ""), data = String(b.data || "");
+    if (!DOC_MIME.test(mime)) throw new Error("Solo fotos (JPG/PNG) o PDF.");
+    const size = Math.floor(data.length * 3 / 4);
+    if (!size) throw new Error("Archivo vacío.");
+    if (size > DOC_MAX) throw new Error("El archivo pesa " + Math.round(size / 1024) + " KB; el máximo es " + Math.round(DOC_MAX / 1024) + " KB. Para un PDF grande, sube una foto o captura de la página importante.");
+    if (D.length >= 80) throw new Error("Máximo 80 documentos.");
+    const id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    await docPut(id, JSON.stringify({ mime, data }));
+    D.push(Object.assign({ id, kind: "otro", title: "Documento", who: "", from: "", to: "", country: "", note: "" }, docMeta(b), { mime, size, added: new Date().toISOString(), by: (state.profiles[PID()] || {}).name || "" }));
+  } else if (p === "/api/doc/edit") {
+    const d = D.find(x => x.id === b.id); if (!d) throw new Error("No existe ese documento.");
+    Object.assign(d, docMeta(b));
+  } else if (p === "/api/doc/del") {
+    const i = D.findIndex(x => x.id === b.id); if (i < 0) throw new Error("No existe ese documento.");
+    await docDel(b.id); D.splice(i, 1);
+  } else throw new Error("No existe.");
+  saveTrip();
+  return { docs: D };
+}
+
+/* el aviso de la mañana cuando estás de viaje */
+function tripMorning(td) {
+  const place = tripLib.placeName(td.city) || td.city;
+  const due = (tripState.reminders || []).filter(r => !r.done && r.date === td.date);
+  return "📍 Día " + td.n + " · " + place + ": " + td.plan.slice(0, 110) + (td.plan.length > 110 ? "…" : "") + "." +
+    (due.length ? " ⏰ Hoy: " + due.map(r => r.what.replace(/^Abre la venta: |^Reservar: /, "")).join("; ").slice(0, 140) + "." : "");
+}
+/* guía con IA + búsqueda web: restaurantes, eventos del día, qué hay cerca, preguntas */
+const TRIP_TTL = { food: 5 * 864e5, events: 10 * 36e5, near: 2 * 36e5, ask: 30 * 60e3 };
+async function tripAI(b, cb) {
+  if (!tripState || !tripState.days) return cb({ status: 400, error: "Primero importa el itinerario." });
+  const kind = TRIP_TTL[b.kind] ? b.kind : "food";
+  const day = tripState.days.find(d => d.date === b.date) || tripLib.todayOf(tripState) || tripState.days[0];
+  const pos = b.lat != null && b.lat !== "" && Math.abs(Number(b.lat)) <= 90 && Math.abs(Number(b.lon)) <= 180;
+  const lat = Number(b.lat), lon = Number(b.lon), place = tripLib.placeName(day.city) || day.city;
+  const q = String(b.q || "").trim().slice(0, 400);
+  const key = [kind, day.date, tripLib.norm(place), pos ? lat.toFixed(2) + "," + lon.toFixed(2) : "", tripLib.norm(q).slice(0, 80)].join("|");
+  const C = (tripState.ai = tripState.ai || {});
+  if (C[key] && Date.now() - C[key].t < TRIP_TTL[kind] && !b.fresh) return cb(null, Object.assign({ cached: true }, C[key].data));
+  let energy = "";
+  if (kind === "near" && garmin.enabled()) {
+    try {
+      const g = await Promise.race([garmin.getDay(todayCL()), new Promise((_, rej) => setTimeout(() => rej(new Error("lento")), 6000))]);
+      const bb = g && g.bodyBattery && (g.bodyBattery.current != null ? g.bodyBattery.current : g.bodyBattery.wake), rec = g && g.recovery && g.recovery.score;
+      if (bb != null || rec != null) energy = " Energía según su reloj: Body Battery " + (bb != null ? bb : "?") + ", recuperación " + (rec != null ? rec + "%" : "?") + ". Si está baja, prioriza cosas tranquilas; si está alta, algo activo.";
+    } catch (e) {}
+  }
+  const where = pos ? "Ubicación actual: " + lat.toFixed(4) + ", " + lon.toFixed(4) + " (en " + place + ", " + day.country + ")" : "Ciudad: " + place + ", " + day.country;
+  const ask = {
+    food: "Recomienda 6 restaurantes muy bien evaluados " + (pos ? "cerca de esa ubicación" : "en las zonas de su plan del día o cerca de su hotel") + ". Usa la fuente que mejor funciona en cada país: en Japón Tabelog (nota 3,5 o más ya es muy buena), en Corea Naver Map, en China Dianping, en el resto Google Maps. Si alguno lo recomiendan Viajeros Callejeros o Mochileando por el Mundo, dilo. Mezcla precios y tipos, e incluye comida típica del lugar.",
+    events: "Busca en internet eventos que ocurran en esa ciudad ESE día exacto o que estén en curso: festivales, ferias, mercados especiales, conciertos, partidos, ceremonias, exposiciones. Solo eventos reales y verificados (pon el enlace). Avisa también si ese día es feriado o si algo importante cierra. Si no encuentras nada confiable, deja items vacío y explícalo en note.",
+    near: "Sugiere 6 cosas para hacer a pie (máximo 20 minutos) desde esa ubicación ahora mismo, según la hora local y lo que tiene planeado (no repitas su plan salvo que convenga hacerlo ahora). Incluye al menos un lugar para comer o un café." + energy,
+    ask: "Responde la pregunta del viajero de forma práctica: " + q
+  }[kind];
+  const prompt = "Eres el guía de viaje de ATLAS para un viajero chileno (responde en español de Chile, concreto y breve). Viajan " + (day.date < "2027-03-14" ? "3 adultos" : "2 adultos") + ". " + where +
+    ". Fecha: " + day.date + ", hora local " + tripLib.localNow(day.tz).hm + ". Su plan del día según su itinerario: " + (day.plan || "—") + (day.hotel ? ". Hotel: " + day.hotel : "") + ".\n" + ask +
+    '\nResponde SOLO con JSON válido, sin texto antes ni después: {"items":[{"name":"","why":"una frase","where":"barrio o dirección corta","when":"horario si aplica","rating":"nota y fuente si la sabes (ej. Tabelog 3,7)","price":"$, $$ o $$$","url":"enlace si lo tienes"}],"note":"aviso útil opcional"}';
+  askAI({ prompt, search: true, maxTokens: 3000 }, (err, ok) => {
+    if (err) return cb(err);
+    const txt = String(ok.text || ""), a = txt.indexOf("{"), z = txt.lastIndexOf("}");
+    let data;
+    try { data = JSON.parse(txt.slice(a, z + 1)); if (!Array.isArray(data.items)) throw 0; }
+    catch (e) { data = { items: [], note: txt.replace(/```(json)?/g, "").trim().slice(0, 1500) }; }
+    data.items = data.items.slice(0, 10).map(x => ({ name: String(x.name || "").slice(0, 120), why: String(x.why || "").slice(0, 300), where: String(x.where || "").slice(0, 160), when: String(x.when || "").slice(0, 120), rating: String(x.rating || "").slice(0, 80), price: String(x.price || "").slice(0, 10), url: /^https?:\/\//.test(x.url || "") ? String(x.url).slice(0, 400) : "" })).filter(x => x.name);
+    data.place = place; data.date = day.date; data.kind = kind;
+    C[key] = { t: Date.now(), data };
+    const keys = Object.keys(C); if (keys.length > 80) keys.sort((x, y) => C[x].t - C[y].t).slice(0, keys.length - 80).forEach(k => delete C[k]);
+    saveTrip();
+    cb(null, data);
+  });
 }
 
 /* ---------- golf: tarjetas de Garmin (si hay token) + rondas desde las actividades ---------- */
@@ -961,6 +1152,18 @@ function api(req, res, url, p) {
     if (p === "/api/workout/plan" && req.method === "POST") return readBody(req, res, 32 * 1024, b => workoutPlan(b, reply));
     if (p === "/api/workout/send" && req.method === "POST") return readBody(req, res, 64 * 1024, b => workoutSend(b, reply));
     if (p === "/api/workout/catalog" && req.method === "GET") return reply(null, { catalog: trainer.publicCatalog(), routines: me().routines || [], me: trainer.meOf(me()), hasGarminWrite: garminwrite.enabled(), who: { pid: PID(), name: PEOPLE[PID()] } });
+    if (p === "/api/trip" && req.method === "GET") return sendJSON(res, 200, tripPublic());
+    if (p === "/api/trip/import" && req.method === "POST") return readBody(req, res, 16 * 1024 * 1024, b => tripImport(b).then(t => sendJSON(res, 200, t), e => sendJSON(res, 400, { error: e.message })));
+    if (p === "/api/trip/op" && req.method === "POST") return readBody(req, res, 64 * 1024, b => tripOp(b).then(t => sendJSON(res, 200, t), e => sendJSON(res, 400, { error: e.message })));
+    if (p === "/api/trip/ai" && req.method === "POST") return readBody(req, res, 16 * 1024, b => tripAI(b, (e, d) => e ? sendJSON(res, e.status || 502, { error: e.error || e.message }) : sendJSON(res, 200, d)));
+    if (p === "/api/docs" && req.method === "GET") return sendJSON(res, 200, { docs: (tripState && tripState.docs) || [] });
+    if (p === "/api/doc" && req.method === "GET") return docGet(String(url.searchParams.get("id") || "").replace(/[^a-z0-9]/gi, "")).then(v => v ? (res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }), res.end(v)) : sendJSON(res, 404, { error: "No existe." }), e => sendJSON(res, 502, { error: e.message }));
+    if (p.startsWith("/api/doc/") && req.method === "POST") return readBody(req, res, 1100 * 1024, b => docRoute(p, b).then(r => sendJSON(res, 200, r), e => sendJSON(res, 400, { error: e.message })));
+    if (p === "/api/trip/weather" && req.method === "GET") {
+      const d = tripState && (tripState.days || []).find(x => x.date === url.searchParams.get("date"));
+      if (!d || d.lat == null) return sendJSON(res, 404, { error: "Sin ubicación para ese día." });
+      return weather.spot(d.lat, d.lon, 0, d.tz).then(w => sendJSON(res, 200, Object.assign({ place: tripLib.placeName(d.city) }, w)), e => sendJSON(res, 502, { error: e.message }));
+    }
     if (p === "/api/golf" && req.method === "GET") return golf().then(g => reply(null, g), e => reply({ status: 502, error: e.message }));
     if (p === "/api/push/key" && req.method === "GET") return pushRoute(p, null, reply);
     if (p.startsWith("/api/push/") && req.method === "POST") return readBody(req, res, 16 * 1024, b => pushRoute(p, b, reply));
@@ -1000,6 +1203,7 @@ function serveStatic(req, res, p) {
 (async function main() {
   try {
     const raw = await loadState();
+    tripState = await loadTrip();
     if (raw && raw.profiles) {
       state = raw;
       state.coach = state.coach || {};

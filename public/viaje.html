@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070a12">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ATLAS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>ATLAS · Viaje</title>
+<link rel="stylesheet" href="/garmin.css">
+</head>
+<body class="tripb">
+
+<header class="topwrap">
+  <div class="top">
+    <a class="iconbtn" href="/?home=1" title="Comida" aria-label="Ir a la comida">‹</a>
+    <h1 style="flex:1;margin-left:12px"><svg class="mk" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="agv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0ea5a4"/></linearGradient></defs><path d="M92 404 256 108l164 296" fill="none" stroke="url(#agv)" stroke-width="48" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 312h52l22-42 30 84 24-62 16 20h66" fill="none" stroke="#f3f5fb" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="gt">ATLAS</span><span class="nk">VIAJE</span><small id="who"></small></h1>
+    <button class="iconbtn" id="btnReload" title="Actualizar" aria-label="Actualizar">⟳</button>
+  </div>
+</header>
+<nav class="tabbar" aria-label="Navegación">
+  <a href="/garmin.html" id="tbPanel"><span class="i">⌚</span>Inicio</a>
+  <a href="/?home=1"><span class="i">🍽️</span>Comida</a>
+  <a class="cam" href="/?home=1#foto" aria-label="Foto a mi plato">📸</a>
+  <button class="on" id="tb_day"><span class="i">✈️</span>Hoy</button>
+  <button id="tb_plan"><span class="i">🗺️</span>Itinerario</button>
+  <button id="tb_docs"><span class="i">📄</span>Docs</button>
+</nav>
+
+<div id="root"><div class="state"><div class="spinner"></div>Cargando tu viaje…</div></div>
+<div id="docov" class="docov" role="dialog" aria-modal="true" hidden></div>
+
+<script src="/js/viaje.js"></script>
+</body>
+</html>
