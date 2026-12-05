@@ -355,6 +355,9 @@ function callGemini(key, r, cb, model, noThink) {
       if ((err.status === 504 || /50[03]|429/.test(err.error || "")) && !r._tried.includes(other)) {
         return callGemini(key, r, cb, other);
       }
+      // la búsqueda en Google tiene una cuota diaria aparte (chica en el plan gratis):
+      // si se agotó, responder igual con lo que sabe el modelo y avisarlo
+      if (r.search && /429/.test(err.error || "")) { r.search = false; r.noSearch = true; r._tried = []; return callGemini(key, r, cb); }
     }
     cb(err, ok);
   }, r.fast ? 25000 : 60000);
@@ -901,7 +904,8 @@ async function tripAI(b, cb) {
   const prompt = "Eres el guía de viaje de ATLAS para un viajero chileno (responde en español de Chile, concreto y breve). Viajan " + (day.date < "2027-03-14" ? "3 adultos" : "2 adultos") + ". " + where +
     ". Fecha: " + day.date + ", hora local " + tripLib.localNow(day.tz).hm + ". Su plan del día según su itinerario: " + (day.plan || "—") + (day.hotel ? ". Hotel: " + day.hotel : "") + ".\n" + ask +
     '\nResponde SOLO con JSON válido, sin texto antes ni después: {"items":[{"name":"","why":"una frase","where":"barrio o dirección corta","when":"horario si aplica","rating":"nota y fuente si la sabes (ej. Tabelog 3,7)","price":"$, $$ o $$$","url":"enlace si lo tienes"}],"note":"aviso útil opcional"}';
-  askAI({ prompt, search: true, maxTokens: 3000 }, (err, ok) => {
+  const rq = { prompt, search: true, maxTokens: 3000 };
+  askAI(rq, (err, ok) => {
     if (err) return cb(err);
     const txt = String(ok.text || ""), a = txt.indexOf("{"), z = txt.lastIndexOf("}");
     let data;
@@ -909,6 +913,8 @@ async function tripAI(b, cb) {
     catch (e) { data = { items: [], note: txt.replace(/```(json)?/g, "").trim().slice(0, 1500) }; }
     data.items = data.items.slice(0, 10).map(x => ({ name: String(x.name || "").slice(0, 120), why: String(x.why || "").slice(0, 300), where: String(x.where || "").slice(0, 160), when: String(x.when || "").slice(0, 120), rating: String(x.rating || "").slice(0, 80), price: String(x.price || "").slice(0, 10), url: /^https?:\/\//.test(x.url || "") ? String(x.url).slice(0, 400) : "" })).filter(x => x.name);
     data.place = place; data.date = day.date; data.kind = kind;
+    // sin búsqueda en vivo (cuota agotada): se avisa y no se guarda, para buscar de verdad más tarde
+    if (rq.noSearch) { data.note = "Sin búsqueda en internet ahora (se agotó la cuota diaria de la IA): son recomendaciones de memoria, confírmalas en Google Maps o Tabelog." + (data.note ? " " + data.note : ""); return cb(null, data); }
     C[key] = { t: Date.now(), data };
     const keys = Object.keys(C); if (keys.length > 80) keys.sort((x, y) => C[x].t - C[y].t).slice(0, keys.length - 80).forEach(k => delete C[k]);
     saveTrip();
